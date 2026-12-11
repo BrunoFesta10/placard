@@ -11,6 +11,7 @@
     ['sun', 'Hoy: ideas de outfits', `
       <li>Elegí "Hoy" o "Mañana" y la ocasión. Usa el clima de tu ciudad: la sensación térmica del día, o la de la noche para salida y evento.</li>
       <li>Deslizá para ver más ideas. Con las flechitas de cada prenda la cambiás por otra que combine.</li>
+      <li>Si algo está para lavar, marcalo en la prenda (o con "Elegir varias"): no la sugiere por 3 días.</li>
       <li>"Con una prenda en especial" arma looks alrededor de algo que quieras usar sí o sí.</li>
       <li>Sin conexión, tocá "Ajustar" y poné la temperatura a mano.</li>`],
     ['heart', 'Cómo aprende tu gusto', `

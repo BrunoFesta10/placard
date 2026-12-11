@@ -287,3 +287,4 @@ details.help[open] summary::after{transform:rotate(-135deg)}
 
 .banner.rate .mini{display:flex;gap:3px;flex:none}.banner.rate .mini>*{width:30px;height:38px;border-radius:7px;overflow:hidden;display:block}.banner.rate>span:not(.mini){display:flex;flex-direction:column;align-items:flex-start;text-align:left}.banner.rate .stars{margin:2px 0 0 -4px}.banner.rate .stars button:not(.on){color:color-mix(in srgb,var(--mute) 45%,transparent)}.banner.rate .stars svg{width:26px;height:26px}.banner.rate .ibtn{flex:none;width:32px;height:32px;align-self:flex-start}.banner.rate .ibtn svg{width:16px;height:16px}
 .banner.dup .mini{flex:none;width:40px;height:50px;border-radius:8px;overflow:hidden;display:block}.banner.dup .mini>*{width:100%;height:100%;object-fit:cover}
+.flag.wash{background:#0ea5c6;color:#fff}

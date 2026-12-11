@@ -96,3 +96,6 @@ P.daysBetween = (a, b) => Math.round((P.parseYmd(b) - P.parseYmd(a)) / 86400000)
 P.MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 P.WDAYS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 P.cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+// "Para lavar": no se sugiere hasta que pase la fecha
+P.isLaundry = it => !!(it && it.laundry && it.laundry > Date.now());

@@ -32,7 +32,7 @@
 
   // Puntaje de una prenda en un contexto. Devuelve null si no corresponde.
   function itemScore(it, ctx, strict){
-    const cat = P.CAT[it.cat]; if (!cat || it.archived || it.uncat || (it.needsReview && !it.ai)) return null;
+    const cat = P.CAT[it.cat]; if (!cat || it.archived || P.isLaundry(it) || it.uncat || (it.needsReview && !it.ai)) return null;
     const slot = cat.slot, occ = ctx.occ, notes = [];
     let s = 0;
     const occs = it.occasions || [], q = E.quiz();

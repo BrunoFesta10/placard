@@ -72,7 +72,7 @@
         ${ch.cat ? `<label class="f">Tipo</label><div class="wrapchips">${P.CAT[ch.cat].subs.map(s => `<button class="chip" data-k="sub" data-v="${esc(s)}" aria-pressed="${ch.sub === s}">${esc(P.cap(s))}</button>`).join('')}</div>` : ''}
         <label class="f">Temporada</label><div class="wrapchips">${P.SEASONS.map(s => `<button class="chip" data-m="seasons" data-v="${s.id}" aria-pressed="${!!(ch.seasons && ch.seasons.includes(s.id))}">${s.n}</button>`).join('')}<button class="chip" data-k="seasons" data-v="" aria-pressed="${!!(ch.seasons && !ch.seasons.length)}">Todo el año</button></div>
         <label class="f">Sumar ocasión</label><div class="wrapchips">${P.OCCASIONS.map(o => `<button class="chip" data-m="occAdd" data-v="${o.id}" aria-pressed="${!!(ch.occAdd && ch.occAdd.includes(o.id))}">${o.n}</button>`).join('')}</div>
-        <label class="f">Más</label><div class="wrapchips"><button class="chip" data-k="arch" data-v="1" aria-pressed="${ch.arch === '1'}">Archivar</button><button class="chip" data-k="arch" data-v="0" aria-pressed="${ch.arch === '0'}">Desarchivar</button><button class="chip" data-k="rev" data-v="1" aria-pressed="${ch.rev === '1'}">Marcar como revisadas</button></div>
+        <label class="f">Más</label><div class="wrapchips"><button class="chip" data-k="arch" data-v="1" aria-pressed="${ch.arch === '1'}">Archivar</button><button class="chip" data-k="arch" data-v="0" aria-pressed="${ch.arch === '0'}">Desarchivar</button><button class="chip" data-k="wash" data-v="1" aria-pressed="${ch.wash === '1'}">Para lavar</button><button class="chip" data-k="wash" data-v="0" aria-pressed="${ch.wash === '0'}">Ya lavadas</button><button class="chip" data-k="rev" data-v="1" aria-pressed="${ch.rev === '1'}">Marcar como revisadas</button></div>
         <button class="btn block ghost" id="bkDel" style="margin-top:22px;color:var(--acc)">${ic('trash')}Borrar las ${items.length} prendas</button>`;
     };
     body.onclick = async e => {
@@ -93,6 +93,7 @@
         if (ch.seasons) it.seasons = ch.seasons.slice();
         if (ch.occAdd) for (const o of ch.occAdd) if (!it.occasions.includes(o)) it.occasions.push(o);
         if (ch.arch) it.archived = ch.arch === '1';
+        if (ch.wash) it.laundry = ch.wash === '1' ? Date.now() + 3 * 864e5 : 0;
         if (ch.rev) it.needsReview = false;
         it.edited = true;
         await P.saveItem(it);
@@ -279,6 +280,7 @@
         <input type="range" id="edForm" min="1" max="5" step="1" value="${it.formality}" style="width:100%">
         <div class="toggle" style="margin-top:10px"><span><span class="boca-dot"></span> Prenda de Boca</span><input type="checkbox" id="edBoca" ${it.boca ? 'checked' : ''} aria-label="Prenda de Boca"></div>
         <div class="toggle"><span>${ic('heart')} Favorita</span><input type="checkbox" id="edFav" ${it.fav ? 'checked' : ''} aria-label="Favorita"></div>
+        <div class="toggle"><span>Para lavar <span class="small muted">(no la sugiere por 3 días)</span></span><input type="checkbox" id="edWash" ${P.isLaundry(it) ? 'checked' : ''} aria-label="Para lavar"></div>
         <div class="toggle"><span>Archivada <span class="small muted">(guardada o fuera de temporada: no aparece en sugerencias)</span></span><input type="checkbox" id="edArch" ${it.archived ? 'checked' : ''} aria-label="Archivada"></div>
         <label class="f" for="edNotes">Notas</label>
         <input type="text" id="edNotes" value="${esc(it.notes)}" placeholder="Marca, talle, de quién es…">
@@ -314,6 +316,7 @@
       U.hydrate(body);
       $('#notDup', body) && ($('#notDup', body).onclick = e => { delete it.dupOf; e.target.closest('.banner').remove(); });
       $('#edArch', body).onchange = e => { it.archived = e.target.checked; };
+      $('#edWash', body).onchange = e => { it.laundry = e.target.checked ? Date.now() + 3 * 864e5 : 0; };
       $('#edNotes', body).oninput = e => { it.notes = e.target.value; };
       $('#edDel', body) && ($('#edDel', body).onclick = async () => {
         if (!await U.confirm('¿Borrar esta prenda?', 'Se borra la foto y la prenda. Los looks del calendario que la usaban quedan sin ella.', 'Borrar', true)) return;

@@ -22,6 +22,7 @@
     ['cal', 'Calendario y "Me lo pongo"', `
       <li>Tocá "Me lo pongo" en el look del día y queda anotado. Así no te repite la misma ropa dos días seguidos y rescata lo que hace mucho no usás.</li>
       <li>Si te pusiste otra cosa, tocá el día en el calendario y armalo eligiendo las prendas.</li>
+      <li>En un día que viene, "Sugerime un look" te arma ideas para esa fecha y lo dejás planeado.</li>
       <li>Podés puntuar cómo te sentiste con el look: eso también le enseña.</li>`],
     ['hanger', 'Ordenar el placard', `
       <li>Buscá por nombre, color o estampado ("jean", "negro", "floral").</li>

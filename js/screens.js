@@ -527,15 +527,33 @@
     $('#logToday', v).onclick = () => A.openDay(today);
   };
 
+  // Planear un día que viene: ideas para esa fecha (clima estimado con el pronóstico más cercano)
+  A.planLook = function(date, occ){
+    const sp = P.C.special(date), dow = P.parseYmd(date).getDay();
+    if (!occ && !sp) { const cnt = {}; for (const l of P.S.logs.slice(0, 60)) if (l.occ && P.parseYmd(l.date).getDay() === dow) cnt[l.occ] = (cnt[l.occ] || 0) + 1; const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]; if (top) occ = top[0]; }
+    occ = occ || (sp ? sp.occ : (dow === 0 || dow === 6) ? 'salida' : 'diario');
+    const wx = A.hoy.wx, w = wx ? (date === P.today(1) && wx[1] ? wx[1] : wx[0]) : null, night = occ === 'salida' || occ === 'evento';
+    const temp = w ? P.W.dressTemp(w, night) : (P.S.settings.manualTemp ?? 20);
+    const list = E.generate({occ, temp, date, rain: date === P.today(1) && w ? P.W.isRain(w) : false}, 4, P.parseYmd(date).getTime() / 864e5 + occ.length);
+    const sh = sheet({title: 'Plan para el ' + U.fmtDate(date, false), body: `<div class="chips" style="margin:0 0 10px">${Object.entries(P.OCC).map(([k, o]) => `<button class="chip" data-po="${k}" aria-pressed="${k === occ}">${esc(o.n)}</button>`).join('')}</div>
+      <p class="small muted" style="margin:0 0 10px">${w ? `Con unos ${Math.round(temp)}°${date === P.today(1) ? ' (pronóstico de mañana)' : ' (estimado con el clima de estos días)'}` : `Con ${Math.round(temp)}° de referencia`}. Tocá el que más te guste.</p>
+      ${list.length ? `<div class="looks">${list.map((o, i) => `<button class="look" data-pl="${i}">${U.collage(o.ids)}<div class="m"><b>${o.pct}% match</b>${esc((o.reasons || [])[0] || '')}</div></button>`).join('')}</div>` : '<p class="muted">No encontré combinaciones para esa ocasión.</p>'}`});
+    U.hydrate(sh.el);
+    $$('[data-po]', sh.el).forEach(b => b.onclick = () => { sh.close(); A.planLook(date, b.dataset.po); });
+    $$('[data-pl]', sh.el).forEach(b => b.onclick = async () => { const o = list[+b.dataset.pl]; if (await A.logWear(o.ids, date, occ)) { sh.close(); toast('Planeado para el ' + U.fmtDate(date, false)); A.render(); } });
+  };
+
   A.openDay = function(date){
     const l = P.S.logs.find(x => x.date === date);
     if (!l) {
       const saved = P.S.outfits.filter(o => o.saved || o.vote > 0);
       const sh = sheet({title: P.cap(U.fmtDate(date)), body: `<p class="muted" style="margin-top:0">${date > P.today() ? 'Planeá qué te vas a poner.' : 'No hay nada anotado este día.'}</p>
-        <button class="btn pri block" id="dPick">${ic('hanger')}Elegir prendas</button>
+        ${date > P.today() ? `<button class="btn pri block" id="dSug" style="margin-bottom:8px">${ic('spark')}Sugerime un look</button>` : ''}
+        <button class="btn block" id="dPick">${ic('hanger')}Elegir prendas</button>
         ${saved.length ? `<div class="sec"><h3>O usá un look guardado</h3></div><div class="looks">${saved.slice(0, 12).map((o, i) => `<button class="look" data-sv="${i}">${U.collage(o.ids)}<div class="m"><b>${esc(o.name || (P.OCC[o.occ] ? P.OCC[o.occ].n : 'Look'))}</b></div></button>`).join('')}</div>` : ''}`});
       U.hydrate(sh.el);
       $('#dPick', sh.el).onclick = () => { sh.close(); A.builder({date}); };
+      $('#dSug', sh.el) && ($('#dSug', sh.el).onclick = () => { sh.close(); A.planLook(date); });
       $$('[data-sv]', sh.el).forEach(b => b.onclick = async () => { const o = saved[+b.dataset.sv]; if (await A.logWear(o.ids, date, o.occ || 'diario')) { sh.close(); A.render(); } });
       return;
     }

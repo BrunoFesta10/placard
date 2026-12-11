@@ -300,6 +300,8 @@
     const rnd = rng(seed || Date.now());
     const seen = new Map();
     const block = new Set([...(o.exclude || []), ...P.S.outfits.filter(x => x.vote < 0).map(x => x.key)]);
+    // el mismo look exacto usado hace menos de 2 semanas baja bastante
+    const recentKeys = new Set(P.S.logs.filter(l => l.date < ctx.date && P.daysBetween(l.date, ctx.date) <= 14).map(l => l.ids.slice().sort().join(',')));
     for (let k = 0; k < 420; k++) {
       const slots = plan(ctx, pools, rnd); if (!slots) break;
       const parts = [];
@@ -309,6 +311,7 @@
       const key = parts.map(p => p.it.id).sort().join(',');
       if (seen.has(key) || block.has(key)) continue;
       const sc = E.scoreOutfit(parts, ctx);
+      if (recentKeys.has(key)) sc.score -= 0.8;
       seen.set(key, {key, parts, ...sc});
     }
     const all = [...seen.values()].sort((a, b) => b.score - a.score);

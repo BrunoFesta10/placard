@@ -142,7 +142,7 @@
       // temporada: primero lo que dice el tipo de prenda; la IA solo si está muy segura
       const w = (P.SUB_DEFAULTS[it.sub] || {}).w;
       it.seasons = w != null && w <= 1 ? ['verano'] : w >= 5 ? ['invierno'] : w >= 4 ? ['media','invierno'] : r.seasonConf >= 0.7 ? [r.season] : [];
-      it.ai = true; it.aiConf = Math.round(r.catConf * 100);
+      it.ai = true; it.aiConf = Math.round(r.catConf * 100); it.aiAlts = r.alts || [];
       it.needsReview = r.catConf < 0.55 && !presetCat;
       return true;
     } catch(e){ console.warn(e); A.aiFailed = (e && e.message) || 'error'; return false; }
@@ -251,6 +251,7 @@
       body.innerHTML = `${photoHTML}
         ${opts.queue ? `<p class="small muted" style="text-align:center;margin:8px 0 0">Revisando ${esc(opts.queue)}</p>` : ''}
         ${it.ai ? `<p class="ai-note" style="margin:10px 0 0">${ic('spark')} Sugerido por la IA${it.aiConf ? ` (${it.aiConf}% segura)` : ''}. Corregí lo que no cierre.</p>` : ''}
+        ${it.ai && it.aiConf < 70 && (it.aiAlts || []).length && !it.edited ? `<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="small muted">¿O es…</span>${it.aiAlts.filter(a => a[0] !== it.cat).map(a => `<button class="chip" data-k="cat" data-v="${a[0]}">${P.CAT[a[0]].one}?</button>`).join('')}</div>` : ''}
         ${!isNew ? `<div class="row" style="margin-top:12px"><span class="badge">${hist.length ? `Usada ${hist.length} ${hist.length === 1 ? 'vez' : 'veces'}` : 'Sin usar todavía'}</span>${hist.length ? `<span class="small muted">última: ${esc(U.fmtDate(hist[hist.length - 1], false))}</span>` : ''}</div>
           ${it.uncat ? "" : `<button class="btn block" id="edCombo" style="margin-top:10px">${ic('spark')}Armar outfits con esta prenda</button>`}` : ''}
         ${it.uncat ? `<div class="banner" style="margin-top:12px"><span>${aiMsg()}</span></div>` : ''}

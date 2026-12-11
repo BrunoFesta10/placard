@@ -107,13 +107,13 @@
       // Categoría: sumar probabilidades de sus subtipos
       const catP = {};
       SUBS.forEach((s, i) => catP[s[1]] = (catP[s[1]] || 0) + sub[i]);
-      const cat = Object.entries(catP).sort((a, b) => b[1] - a[1])[0];
+      const ranked = Object.entries(catP).sort((a, b) => b[1] - a[1]), cat = ranked[0];
       let bi = -1, bp = -1;
       SUBS.forEach((s, i) => { if (s[1] === cat[0] && sub[i] > bp) { bp = sub[i]; bi = i; } });
       const pi = argmax(pat), wi = argmax(wrm);
       const fExp = frm.reduce((s, p, i) => s + p * FORM[i][1], 0);
       return {
-        cat: cat[0], catConf: cat[1], sub: SUBS[bi][2],
+        cat: cat[0], catConf: cat[1], sub: SUBS[bi][2], alts: ranked.slice(1, 3).filter(r => r[1] >= 0.08).map(r => [r[0], Math.round(r[1] * 100)]),
         pattern: pat[pi] >= 0.55 ? PATS[pi][1] : 'liso',
         season: WARM[wi][1], seasonConf: wrm[wi], formality: Math.max(1, Math.min(5, Math.round(fExp)))
       };

@@ -183,6 +183,7 @@
           <button class="ibtn like ${o.vote > 0 ? 'on' : ''}" data-act="like" aria-pressed="${o.vote > 0}" aria-label="Me gusta">${ic('heart')}</button>
           <button class="btn pri" data-act="wear">${ic('check')}${A.hoy.day ? 'Lo uso' : 'Me lo pongo'}</button>
           <button class="ibtn save ${o.saved ? 'on' : ''}" data-act="save" aria-pressed="${!!o.saved}" aria-label="Guardar look">${ic('bookmark')}</button>
+          <button class="ibtn share" data-act="share" aria-label="Compartir look">${ic('share')}</button>
         </div>
       </div></article>`;
   }
@@ -230,6 +231,8 @@
         await persistOutfit(o);
         toast(o.saved ? 'Guardado en Looks' : 'Quitado de Looks');
         replaceCard(card, o, i);
+      } else if (a === 'share') {
+        A.shareLook(o.ids, {title: A.hoy.day ? 'Mi look de mañana' : 'Mi look de hoy', sub: `${P.cap(U.fmtDate(o.ctx.date))} · ${P.OCC[o.ctx.occ].n}`});
       } else if (a === 'wear') {
         await A.logWear(o.ids, o.ctx.date, o.ctx.occ, o);
         A.render();

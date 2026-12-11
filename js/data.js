@@ -43,6 +43,7 @@ P.COLORS = [
   {n:'verde', hex:'#2f8a57', h:146},
   {n:'verde oliva', hex:'#6b6d38', h:62, earthy:true},
   {n:'verde claro', hex:'#a3d6a0', h:116},
+  {n:'verde salvia', hex:'#9aa68f', h:95, earthy:true, alt:['#8a9a7b','#b3bda8']},
   {n:'amarillo', hex:'#f1d03c', h:50},
   {n:'mostaza', hex:'#c79f2a', h:44, earthy:true},
   {n:'naranja', hex:'#ec7a2c', h:25},

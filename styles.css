@@ -280,3 +280,7 @@ details.help[open] summary::after{transform:rotate(-135deg)}
 .special{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:linear-gradient(120deg,var(--acc),#3b6cf0);color:#fff;margin:12px 0 0}
 .special b{display:block;font-family:"Outfit",sans-serif;font-size:19px;color:#f2b705}
 .empty>svg.loki{width:auto;height:auto;opacity:1}.boca-dot{flex:none}
+.acts{grid-template-columns:44px 44px 1fr 44px 44px}
+@media(max-width:400px){.acts{grid-template-columns:40px 40px 1fr 40px 40px}}@media(max-width:350px){.acts{grid-template-columns:36px 36px 1fr 36px 36px;gap:5px}.acts .ibtn{width:36px;height:36px}}
+@media(max-width:350px){.acts{grid-template-columns:36px 36px 1fr 36px}.acts .ibtn.share{display:none}}
+@media(max-width:400px){.acts .btn{font-size:13.5px;padding:0 6px}.acts .btn svg{display:none}}

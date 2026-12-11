@@ -413,7 +413,7 @@
       ${ev ? `<div class="row between" style="margin-top:12px"><span class="score">${ev.pct}% match hoy</span><span class="badge">${esc(P.OCC[o.occ] ? P.OCC[o.occ].n : '')}</span></div><ul class="why" style="margin-top:6px">${ev.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
       <label class="f">Nombre</label><input type="text" id="lkName" value="${esc(o.name || '')}" placeholder="Ej: el de la entrevista">
       <label class="f">¿Cuánto te gusta?</label>${U.stars(o.rating || 0, 'r')}
-      <div class="row" style="margin-top:18px"><button class="btn" id="lkShare">${ic('fwd')}Compartir</button><button class="btn" id="lkEdit">${ic('edit')}Editar prendas</button><button class="btn ghost" id="lkDel" style="color:var(--acc)">${ic('trash')}Quitar</button></div>`,
+      <div class="row" style="margin-top:18px"><button class="btn" id="lkShare">${ic('share')}Compartir</button><button class="btn" id="lkEdit">${ic('edit')}Editar prendas</button><button class="btn ghost" id="lkDel" style="color:var(--acc)">${ic('trash')}Quitar</button></div>`,
       foot: `<button class="btn pri" id="lkWear">${ic('check')}Me lo pongo hoy</button>`});
     U.hydrate(sh.el);
     U.bindStars(sh.el, async r => { const old = o.rating || 0; o.rating = r; await E.learn(o.ids, ((r - 3) - (old ? old - 3 : 0)) / 2 * 0.8); await P.saveOutfit(o); toast('Puntaje guardado'); });
@@ -534,7 +534,7 @@
       <div class="chips">${P.OCCASIONS.map(o => `<button class="chip" data-oc="${o.id}" aria-pressed="${l.occ === o.id}">${o.n}</button>`).join('')}</div>
       <label class="f">¿Cómo te sentiste con este look?</label>${U.stars(l.rating || 0, 'r')}
       <label class="f" for="dNote">Nota</label><input type="text" id="dNote" value="${esc(l.note || '')}" placeholder="Ej: cumple de Sofi, mucho frío">
-      <div class="row" style="margin-top:18px"><button class="btn" id="dShare">${ic('fwd')}Compartir</button><button class="btn" id="dEdit">${ic('edit')}Cambiar prendas</button><button class="btn" id="dSave">${ic('bookmark')}Guardar como look</button><button class="btn ghost" id="dDel" style="color:var(--acc)">${ic('trash')}Borrar</button></div>`});
+      <div class="row" style="margin-top:18px"><button class="btn" id="dShare">${ic('share')}Compartir</button><button class="btn" id="dEdit">${ic('edit')}Cambiar prendas</button><button class="btn" id="dSave">${ic('bookmark')}Guardar como look</button><button class="btn ghost" id="dDel" style="color:var(--acc)">${ic('trash')}Borrar</button></div>`});
     U.hydrate(sh.el);
     U.bindStars(sh.el, async r => { const old = l.rating || 0; l.rating = r; await E.learn(l.ids, ((r - 3) - (old ? old - 3 : 0)) / 2 * 0.8, l.occ); await P.saveLog(l); toast('¡Gracias! Lo tengo en cuenta'); A.render(); });
     $$('[data-oc]', sh.el).forEach(b => b.onclick = async () => { E.learnOcc(l.ids, l.occ, -0.6); l.occ = b.dataset.oc; E.learnOcc(l.ids, l.occ, 0.6); $$('[data-oc]', sh.el).forEach(x => x.setAttribute('aria-pressed', x === b)); await P.saveLog(l); await P.savePrefs(); });

@@ -25,8 +25,10 @@
   const WARM = [['a light thin summer','verano'],['a mid-season','media'],['a warm thick winter','invierno']];
   const FORM = [['sporty athletic',1],['casual everyday',2],['smart casual',3],['elegant formal',4],['glamorous evening party',5]];
 
+  // varias frases por tipo de prenda y se promedian (ensamble de prompts: más estable con fotos caseras)
+  const TPL = ['a photo of a {}', 'a product photo of a {}, women\'s fashion', 'a {} laid flat on a bed', 'a {} hanging on a hanger'];
   const prompts = () => [
-    ...SUBS.map(s => `a photo of a ${s[0]}`),
+    ...SUBS.flatMap(s => TPL.map(t => t.replace('{}', s[0]))),
     ...PATS.map(p => `a photo of ${p[0]} clothing`),
     ...WARM.map(w => `a photo of ${w[0]} piece of clothing`),
     ...FORM.map(f => `a photo of ${f[0]} clothing`)
@@ -54,18 +56,29 @@
             if (t) set('loading', l / t);
           };
           const opts = {dtype:'q8', progress_callback: cb};
-          const [tok, proc, text, vision] = await Promise.all([
-            T.AutoTokenizer.from_pretrained(id, {progress_callback: cb}),
+          const ps = prompts(), KEY = 'placard:te:' + TV + ':' + hashStr(ps.join('|'));
+          // los textos se codifican una sola vez y se guardan: las próximas veces no hace falta el modelo de texto
+          let te = null;
+          try { const c = localStorage.getItem(KEY); if (c) { const arr = JSON.parse(c); if (arr.length === ps.length) te = arr.map(v => Float32Array.from(v)); } } catch(e){}
+          const [proc, vision] = await Promise.all([
             T.AutoProcessor.from_pretrained(id, {progress_callback: cb}),
-            T.CLIPTextModelWithProjection.from_pretrained(id, opts),
             T.CLIPVisionModelWithProjection.from_pretrained(id, opts)
           ]);
-          const ps = prompts();
-          const inputs = tok(ps, {padding:true, truncation:true});
-          const {text_embeds} = await text(inputs);
-          const dim = text_embeds.dims[1], raw = text_embeds.data;
-          const te = [];
-          for (let i = 0; i < ps.length; i++) te.push(norm(raw.slice(i*dim, (i+1)*dim)));
+          if (!te) {
+            const [tok, text] = await Promise.all([T.AutoTokenizer.from_pretrained(id, {progress_callback: cb}), T.CLIPTextModelWithProjection.from_pretrained(id, opts)]);
+            te = [];
+            for (let i0 = 0; i0 < ps.length; i0 += 32) {
+              const chunk = ps.slice(i0, i0 + 32);
+              const {text_embeds} = await text(tok(chunk, {padding:true, truncation:true}));
+              const dim = text_embeds.dims[1], raw = text_embeds.data;
+              for (let i = 0; i < chunk.length; i++) te.push(norm(raw.slice(i*dim, (i+1)*dim)));
+            }
+            try { localStorage.setItem(KEY, JSON.stringify(te.map(v => Array.from(v, x => Math.round(x * 1e4) / 1e4)))); } catch(e){}
+          }
+          // promedio de las frases de cada tipo de prenda
+          const nT = TPL.length, subTe = [];
+          for (let k = 0; k < SUBS.length; k++) { const acc = new Float32Array(te[0].length); for (let j = 0; j < nT; j++) { const v = te[k*nT + j]; for (let d = 0; d < acc.length; d++) acc[d] += v[d]; } subTe.push(norm(acc)); }
+          te = [...subTe, ...te.slice(SUBS.length * nT)];
           M = {proc, vision, te};
           set('ready', 1);
           return M;
@@ -107,6 +120,7 @@
     }
   };
   function set(s, p, err){ st = {state:s, progress:p || 0, err:err || ''}; AI.onchange && AI.onchange(st); }
+  function hashStr(str){ let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function norm(v){ let s = 0; for (const x of v) s += x*x; s = Math.sqrt(s) || 1; return Float32Array.from(v, x => x / s); }
   function dot(a, b){ let s = 0; for (let i = 0; i < a.length; i++) s += a[i]*b[i]; return s; }
   function softmax(a){ const m = Math.max(...a); const e = a.map(x => Math.exp(x - m)); const s = e.reduce((x, y) => x + y, 0); return e.map(x => x / s); }

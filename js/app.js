@@ -331,7 +331,7 @@
 
       <div class="card" style="margin-top:14px">
         <h3>Copia de seguridad</h3>
-        <p class="small muted">Todo se guarda solo en este teléfono. Exportá un backup de vez en cuando (incluye las fotos) y guardalo en Archivos o iCloud.</p>
+        <p class="small muted">Todo se guarda solo en este teléfono. Exportá un backup de vez en cuando (incluye las fotos) y guardalo en Archivos o iCloud.${(() => { const lb = P.S.settings.lastBackup; if (!lb) return P.S.items.length ? ' <b>Todavía no hiciste ninguno.</b>' : ''; const d = Math.floor((Date.now() - lb) / 864e5); return ` Último backup: ${d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'}.`; })()}</p>
         <div class="row"><button class="btn" id="stExp">Exportar backup</button><button class="btn" id="stImp">Importar backup</button></div>
         <div class="prog hide" id="bkProg" style="margin-top:10px"><i></i></div>
         <p class="small muted" id="stStore" style="margin:10px 0 0"></p>

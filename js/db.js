@@ -71,6 +71,8 @@
   P.newPrefs = () => ({color:{}, colorPair:{}, itemPair:{}, item:{}, pattern:{}, itemOcc:{}, events:0});
 
   P.load = async function(){
+    // Pide almacenamiento persistente para que el navegador no borre el placard si falta espacio
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(ok => ok || navigator.storage.persist()).catch(() => {}); } catch(e){}
     await DB.init();
     const [items, outfits, logs, prefs, settings] = await Promise.all([
       DB.all('items'), DB.all('outfits'), DB.all('logs'), DB.get('kv','prefs'), DB.get('kv','settings')

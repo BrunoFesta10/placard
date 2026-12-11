@@ -8,6 +8,8 @@
     const st = A.placard; st.sort = st.sort || 'rec';
     const counts = {}; let nUncat = 0; for (const it of P.S.items) if (!it.archived) { if (it.uncat) nUncat++; else counts[it.cat] = (counts[it.cat] || 0) + 1; }
     const nArch = P.S.items.filter(i => i.archived).length;
+    const nWash = P.S.items.filter(i => !i.archived && P.isLaundry(i)).length;
+    if (st.cat === 'wash' && !nWash) st.cat = 'all';
     const colorsPresent = [...new Set(P.S.items.map(E.mainColor))];
     const review = P.S.items.filter(i => i.needsReview).length;
     v.innerHTML = `<div class="fadein">
@@ -15,12 +17,12 @@
       ${review ? `<div class="banner"><span><b>${review}</b> sin revisar</span><button class="btn sm" id="goReview">Revisar</button></div>` : ''}
       <div class="searchbar"><input type="search" id="q" placeholder="Buscar: jean, negro, floral…" value="${esc(st.q)}" aria-label="Buscar prendas">
         <select id="sort" aria-label="Ordenar" style="width:auto">${SORTS.map(s => `<option value="${s[0]}" ${st.sort === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></div>
-      <div class="chips"><button class="chip" data-cat="all" aria-pressed="${st.cat === 'all'}">Todo</button>${P.CATS.filter(c => counts[c.id]).map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="${st.cat === c.id}">${c.n} <span class="muted">${counts[c.id]}</span></button>`).join('')}${nUncat ? `<button class="chip" data-cat="uncat" aria-pressed="${st.cat === 'uncat'}">Sin categoría <span class="muted">${nUncat}</span></button>` : ''}${nArch ? `<button class="chip" data-cat="arch" aria-pressed="${st.cat === 'arch'}">Archivadas <span class="muted">${nArch}</span></button>` : ''}</div>
+      <div class="chips"><button class="chip" data-cat="all" aria-pressed="${st.cat === 'all'}">Todo</button>${P.CATS.filter(c => counts[c.id]).map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="${st.cat === c.id}">${c.n} <span class="muted">${counts[c.id]}</span></button>`).join('')}${nUncat ? `<button class="chip" data-cat="uncat" aria-pressed="${st.cat === 'uncat'}">Sin categoría <span class="muted">${nUncat}</span></button>` : ''}${nWash ? `<button class="chip" data-cat="wash" aria-pressed="${st.cat === 'wash'}">A lavar <span class="muted">${nWash}</span></button>` : ''}${nArch ? `<button class="chip" data-cat="arch" aria-pressed="${st.cat === 'arch'}">Archivadas <span class="muted">${nArch}</span></button>` : ''}</div>
       ${colorsPresent.length > 1 ? `<div class="chips">${colorsPresent.map(n => `<button class="chip" data-color="${esc(n)}" aria-pressed="${st.color === n}"><i class="sw" style="background:${P.COLOR[n].hex}"></i>${esc(n)}</button>`).join('')}</div>` : ''}
       <div id="grid" style="margin-top:6px"></div></div>`;
     const draw = () => {
       const hist = E.history();
-      let list = P.S.items.filter(it => (st.cat === 'arch' ? it.archived : st.cat === 'uncat' ? it.uncat && !it.archived : !it.archived && (st.cat === 'all' || (it.cat === st.cat && !it.uncat))) && (!st.color || E.mainColor(it) === st.color));
+      let list = P.S.items.filter(it => (st.cat === 'arch' ? it.archived : st.cat === 'wash' ? !it.archived && P.isLaundry(it) : st.cat === 'uncat' ? it.uncat && !it.archived : !it.archived && (st.cat === 'all' || (it.cat === st.cat && !it.uncat))) && (!st.color || E.mainColor(it) === st.color));
       const q = st.q.trim().toLowerCase();
       if (q) list = list.filter(it => [it.sub, P.CAT[it.cat].n, it.pattern, it.notes, ...(it.colors || []).map(c => c.n), ...(it.occasions || []).map(o => P.OCC[o] && P.OCC[o].n)].join(' ').toLowerCase().includes(q));
       const uses = it => (hist.get(it.id) || []).length;

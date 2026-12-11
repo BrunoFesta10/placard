@@ -67,7 +67,7 @@
 
   // Estado en memoria (todo menos las fotos)
   P.S = {items:[], outfits:[], logs:[], prefs:null, settings:null};
-  P.DEFAULT_SETTINGS = {city:'Buenos Aires', lat:-34.6037, lon:-58.3816, ai:false, aiModel:'Xenova/clip-vit-base-patch32', name:'', manualTemp:null};
+  P.DEFAULT_SETTINGS = {city:'Buenos Aires', lat:-34.6037, lon:-58.3816, ai:!/claude/.test(location.hostname), aiModel:'Xenova/clip-vit-base-patch32', name:'Candela', manualTemp:null};
   P.newPrefs = () => ({color:{}, colorPair:{}, itemPair:{}, item:{}, pattern:{}, itemOcc:{}, events:0});
 
   P.load = async function(){
@@ -127,7 +127,7 @@
   };
   P.importBackup = async function(text, progress){
     const data = JSON.parse(text);
-    if (data.app !== 'placard') throw new Error('No es un backup de Placard');
+    if (data.app !== 'placard') throw new Error('No es un backup de Placande');
     for (const s of ['items','outfits','logs','photos']) await DB.clear(s);
     const ids = Object.keys(data.photos || {});
     let i = 0;

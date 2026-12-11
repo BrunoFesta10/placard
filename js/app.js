@@ -288,7 +288,7 @@
     const s = P.S.settings;
     const ai = P.AI.status();
     const sh = sheet({title: 'Ajustes', body: `
-      <button class="btn block" id="stHelp" style="margin-bottom:6px">${ic('spark')}Cómo usar Placard</button>
+      <button class="btn block" id="stHelp" style="margin-bottom:6px">${ic('spark')}Cómo usar Placande</button>
       <label class="f" for="stName">Tu nombre (para el saludo)</label>
       <input type="text" id="stName" value="${esc(s.name)}" placeholder="Opcional" autocomplete="given-name">
       <label class="f" for="stCity">Ciudad para el clima</label>
@@ -339,7 +339,7 @@
       </div>
       ${P.S.items.some(i => i.sample) ? `<button class="btn block" id="stSamples" style="margin-top:14px">Quitar las prendas de ejemplo</button>` : ''}
       <div style="margin:22px 0 8px"><button class="btn block ghost" id="stWipe" style="color:var(--acc)">${ic('trash')}Borrar todo el placard</button></div>
-      <p class="small muted" style="text-align:center">Placard · hecho con cariño · clima de Open-Meteo</p>`});
+      <p class="small muted" style="text-align:center">Placande · hecha para Candela · clima de Open-Meteo</p>`});
     const el = sh.el;
     const renderAI = st => {
       const box = $('#aiStat', el); if (!box) return;
@@ -406,7 +406,7 @@
     try {
       prog && prog.classList.remove('hide');
       const json = await P.exportBackup(p => { if (prog) prog.firstElementChild.style.width = (p * 100) + '%'; });
-      const name = `placard-backup-${P.today()}.json`;
+      const name = `placande-backup-${P.today()}.json`;
       // dentro del visor de Claude: usar su capacidad de descargas
       if (window.claude && window.claude.use) {
         const dl = await Promise.race([window.claude.use('downloads').catch(() => null), new Promise(r => setTimeout(() => r(null), 5000))]);
@@ -417,7 +417,7 @@
       }
       const file = new File([json], name, {type: 'application/json'});
       if (navigator.canShare && navigator.canShare({files: [file]})) {
-        try { await navigator.share({files: [file], title: 'Backup de Placard'}); toast('Backup listo'); return; }
+        try { await navigator.share({files: [file], title: 'Backup de Placande'}); toast('Backup listo'); return; }
         catch(e){ if (e.name === 'AbortError') return; }
       }
       const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;

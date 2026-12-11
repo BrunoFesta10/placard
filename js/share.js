@@ -67,7 +67,7 @@
       ctx.restore();
     });
     ctx.fillStyle = '#e8436f'; ctx.font = '700 28px Outfit, -apple-system, system-ui, sans-serif';
-    ctx.fillText('Placard.', pad, H - 34);
+    ctx.fillText('Placande.', pad, H - 34);
     return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   };
 

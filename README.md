@@ -1,4 +1,4 @@
-# Placard: instalarla como app en el iPhone (gratis)
+# Placande: instalarla como app en el iPhone (gratis)
 
 La app es una página web estática: estos archivos (index.html, styles.css, sw.js, manifest.webmanifest, js/ e icons/).
 Para que funcione al 100% (clima automático, IA para etiquetar, modo sin conexión e ícono en el inicio) tiene que estar en una dirección https propia. GitHub Pages es gratis:

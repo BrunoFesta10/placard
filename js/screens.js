@@ -167,9 +167,10 @@
         if (P.S.settings.ai) {
           toast('La IA está mirando la prenda…', 240000);
           P.AI.onchange = st => { if (st.state === 'loading') toast(`Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`, 240000); };
-          await aiTag(it, ph.thumb, preset);
-        }
-        toast('Listo', 600);
+          const ok = await aiTag(it, ph.thumb, preset);
+          P.AI.onchange = null;
+          toast(ok ? 'Listo' : 'La IA no pudo mirar la foto: elegí la categoría', ok ? 600 : 2500);
+        } else toast('Listo', 600);
         editItem(it, true);
       } catch(e){ toast('No pude leer esa foto: ' + e.message, 3500); }
       return;
@@ -192,7 +193,7 @@
       const lp = $('#lp', sh.el); if (lp) lp.textContent = `Procesando ${i + 1} de ${files.length}…`;
       const b = $('#lpb', sh.el); if (b) b.style.width = ((i + 1) / files.length * 100) + '%';
     }
-    sh.close();
+    sh.close(); P.AI.onchange = null;
     A.hoy.list = null;
     toast(`${ok} prendas agregadas`);
     A.render();

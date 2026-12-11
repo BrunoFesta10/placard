@@ -33,7 +33,7 @@
   ];
 
   A.openHelp = function(){
-    const sh = sheet({title: 'Cómo usar Placard', body: `
+    const sh = sheet({title: 'Cómo usar Placande', body: `
       <div class="stack">${SECTIONS.map(([icon, t, body], i) => `
         <details class="card help"${i === 0 ? ' open' : ''}><summary>${ic(icon)}<b>${t}</b></summary><ul class="why">${body}</ul></details>`).join('')}</div>
       <div class="row" style="margin-top:16px;gap:8px"><button class="btn" id="hQuiz">${ic('spark')}Test de estilo</button><button class="btn" id="hHow">Cómo elige los outfits</button></div>`});

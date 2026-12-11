@@ -12,8 +12,12 @@ self.addEventListener('fetch', e => {
   if (u.hostname.includes('open-meteo.com') || u.hostname.includes('huggingface') || u.hostname.includes('hf.co')) return; // red directa
   if (u.origin === location.origin) {
     // primero la red (para recibir actualizaciones), si falla, la copia guardada
-    e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => { const c = r.clone(); caches.open(V).then(ca => ca.put(e.request, c)); return r; })
-      .catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html'))));
+    // con señal mala no espera más de 4 s: usa la copia y la red actualiza la caché por detrás
+    const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(ca => ca.put(e.request, c)); } return r; });
+    const cached = () => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html'));
+    const slow = new Promise(res => setTimeout(res, 4000)).then(() => caches.match(e.request, {ignoreSearch: true})).then(r => r || net);
+    e.respondWith(Promise.race([net, slow]).catch(() => cached()));
+    e.waitUntil(net.catch(() => {}));
   } else if (u.hostname.includes('fonts.g') || u.hostname.includes('jsdelivr')) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(V + '-ext').then(ca => ca.put(e.request, c)); return res; })));
   }

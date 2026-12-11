@@ -71,12 +71,12 @@
     <ellipse cx="60" cy="117" rx="36" ry="3" fill="currentColor" opacity=".08"/>
     <path d="M24 120 C22 100 34 90 60 90 C86 90 98 100 96 120 Z" fill="url(#lkBody)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
     <path d="M60 12 C41 12 31 25 31 42 C31 52 34 58 39 64 C42 76 46 98 60 98 C74 98 78 76 81 64 C86 58 89 52 89 42 C89 25 79 12 60 12 Z" fill="url(#lkHead)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
-    <path d="M38 22 C29 22 23 30 22 42 C21 54 25 63 30 66 C34 68 37 64 38 58 C39 48 42 34 38 22 Z" fill="url(#lkEar)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
-    <path d="M82 22 C91 22 97 30 98 42 C99 54 95 63 90 66 C86 68 83 64 82 58 C81 48 78 34 82 22 Z" fill="url(#lkEar)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
+    <path class="lk-ear l" d="M38 22 C29 22 23 30 22 42 C21 54 25 63 30 66 C34 68 37 64 38 58 C39 48 42 34 38 22 Z" fill="url(#lkEar)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
+    <path class="lk-ear r" d="M82 22 C91 22 97 30 98 42 C99 54 95 63 90 66 C86 68 83 64 82 58 C81 48 78 34 82 22 Z" fill="url(#lkEar)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
     <path d="M48 22 C54 19 66 19 72 22 C68 26 52 26 48 22 Z" fill="#4a4a52" opacity=".55"/>
     <path d="M42 48 Q47 44 53 47" stroke="#45454d" stroke-width="2" fill="none" stroke-linecap="round"/>
     <path d="M78 48 Q73 44 67 47" stroke="#45454d" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${eye(47)}${eye(73)}
+    <g class="${closed ? 'lk-zz' : 'lk-eyes'}">${eye(47)}${eye(73)}</g>
     <path d="M60 62 C58 66 57 72 57 76" stroke="#3a3a42" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
     <path d="M60 66 C49 66 44 74 44 83 C44 93 51 98 60 98 C69 98 76 93 76 83 C76 74 71 66 60 66 Z" fill="#202025"/>
     <path d="M50 79 C50 73 70 73 70 79 C70 84 65 87 60 87 C55 87 50 84 50 79 Z" fill="#070708"/>
@@ -85,9 +85,15 @@
     <path d="M60 87 V90 M60 90 C57 93 52 93 49 90.5 M60 90 C63 93 68 93 71 90.5" stroke="#060607" stroke-width="1.8" fill="none" stroke-linecap="round"/>
     ${mood === 'happy' ? '<path d="M56.8 92 C56.8 97 63.2 97 63.2 92 Z" fill="#c95a6c"/>' : ''}
     <path d="M37 99 C46 106 74 106 83 99" stroke="#9aa4b0" stroke-width="4.2" fill="none" stroke-linecap="round"/>
-    <circle cx="60" cy="107" r="3.4" fill="#f2b705" stroke="#c69400" stroke-width=".8"/>
+    <circle class="lk-tag" cx="60" cy="107" r="3.4" fill="#f2b705" stroke="#c69400" stroke-width=".8"/>
   </svg>`;
   };
+
+  document.addEventListener('click', e => {
+    const l = e.target.closest && e.target.closest('svg.loki'); if (!l) return;
+    l.classList.remove('hop'); void l.getBoundingClientRect(); l.classList.add('hop');
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch(err){}
+  });
 
   // ---------- fechas especiales ----------
   C.special = (date = P.today()) => {

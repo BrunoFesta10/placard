@@ -184,7 +184,7 @@
     // varias fotos: se guardan todas y quedan para revisar
     const sh = sheet({title: 'Cargando prendas', body: `${P.C.loki(80)}<p class="small muted" style="text-align:center;margin:0 0 10px">Loki vigila que no se pierda ninguna.</p><p id="lp">Procesando 0 de ${files.length}…</p><div class="prog"><i id="lpb"></i></div>
       <p class="small muted" style="margin-top:14px">${P.S.settings.ai ? 'La IA etiqueta cada prenda; la primera vez tarda más porque descarga el modelo.' : 'Detectando colores de cada foto.'} No cierres la app.</p>`});
-    let ok = 0, dups = 0;
+    let ok = 0, dups = 0, bad = 0, quota = false;
     P.AI.onchange = st => { const lp = $('#lp', sh.el); if (lp && st.state === 'loading') lp.textContent = (st.progress >= 0.99 ? 'Preparando la IA (solo la primera vez)…' : `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`); };
     for (let i = 0; i < files.length; i++) {
       try {
@@ -196,13 +196,13 @@
         it.needsReview = (tagged ? (!preset && it.aiConf < 55) : !preset) || !!it.dupOf;
         await P.savePhoto(it.id, ph.full, ph.thumb);
         P.S.items.unshift(it); await P.saveItem(it); ok++;
-      } catch(e){ console.warn(e); }
+      } catch(e){ console.warn(e); bad++; if (e && /quota/i.test(e.name + ' ' + e.message)) quota = true; }
       const lp = $('#lp', sh.el); if (lp) lp.textContent = `Procesando ${i + 1} de ${files.length}…`;
       const b = $('#lpb', sh.el); if (b) b.style.width = ((i + 1) / files.length * 100) + '%';
     }
     sh.close(); P.AI.onchange = null;
     A.hoy.list = null;
-    toast(`${ok} ${ok === 1 ? "prenda agregada" : "prendas agregadas"}` + (dups ? `. ${dups === 1 ? 'Una parece repetida' : dups + ' parecen repetidas'}: fijate al revisar` : ''), dups ? 4000 : 2000);
+    toast(`${ok} ${ok === 1 ? "prenda agregada" : "prendas agregadas"}` + (dups ? `. ${dups === 1 ? 'Una parece repetida' : dups + ' parecen repetidas'}: fijate al revisar` : '') + (bad ? `. ${bad === 1 ? 'Una foto no se pudo cargar' : bad + ' fotos no se pudieron cargar'}${quota ? ': el teléfono se quedó sin espacio' : ''}` : ''), dups || bad ? 5000 : 2000);
     A.render();
     if (P.S.items.some(i => i.needsReview)) setTimeout(() => A.reviewQueue(), 400);
   };
@@ -336,7 +336,8 @@
       if (!isNew) it.edited = true;
       delete it._photo;
       if (isNew) {
-        await P.savePhoto(it.id, ph.full, ph.thumb);
+        try { await P.savePhoto(it.id, ph.full, ph.thumb); }
+        catch(e){ toast(/quota/i.test(e && (e.name + ' ' + e.message)) ? 'No hay espacio en el teléfono para guardar la foto' : 'No pude guardar la foto, probá de nuevo', 4000); return false; }
         P.S.items.unshift(it);
         isNew = false;
       } else {

@@ -82,27 +82,31 @@
     if (bmp.close) try { bmp.close(); } catch(e){}
     const [fb, tb] = await Promise.all([toBlob(full, 0.8), toBlob(thumb, 0.74)]);
     const colors = extractColors(small);
-    return {full: fb, thumb: tb, colors, canvas: thumb, hash: P.dhash(small)};
+    return {full: fb, thumb: tb, colors, canvas: thumb, hash: P.dhash(thumb)};
   };
 
   // Huella de la foto (dHash de 64 bits) para avisar si una prenda se cargó dos veces
   P.dhash = function(src){
     try {
-      const c = canvasOf(9, 8), x = c.getContext('2d', {willReadFrequently:true});
-      x.drawImage(src, 0, 0, 9, 8);
-      const d = x.getImageData(0, 0, 9, 8).data; let h = '';
-      for (let y = 0; y < 8; y++) { let n = 0; for (let i = 0; i < 8; i++) { const p = (y * 9 + i) * 4, q = p + 4; n = n * 2 + ((d[p]*.3 + d[p+1]*.59 + d[p+2]*.11) > (d[q]*.3 + d[q+1]*.59 + d[q+2]*.11) ? 1 : 0); } h += n.toString(16).padStart(2, '0'); }
+      // achicar en dos pasos con suavizado: así la huella sale igual venga de la foto grande o de la miniatura
+      const N = 16, m = canvasOf(68, 64), mx = m.getContext('2d');
+      mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high'; mx.drawImage(src, 0, 0, 68, 64);
+      const c = canvasOf(N + 1, N), x = c.getContext('2d', {willReadFrequently:true});
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, N + 1, N);
+      const d = x.getImageData(0, 0, N + 1, N).data, g = k => d[k]*.3 + d[k+1]*.59 + d[k+2]*.11; let h = '';
+      for (let y = 0; y < N; y++) for (let i = 0; i < N; i += 4) { let n = 0; for (let b = 0; b < 4; b++) { const q = (y * (N + 1) + i + b) * 4; n = n * 2 + (g(q) > g(q + 4) + 3 ? 1 : 0); } h += n.toString(16); }
       return h;
     } catch(e){ return null; }
   };
-  P.hamming = (a, b) => { let n = 0; for (let i = 0; i < 16; i += 2) { let v = parseInt(a.substr(i, 2), 16) ^ parseInt(b.substr(i, 2), 16); while (v) { n += v & 1; v >>= 1; } } return n; };
+  P.hamming = (a, b) => { if (a.length !== b.length) return 999; let n = 0; for (let i = 0; i < a.length; i++) { let v = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (v) { n += v & 1; v >>= 1; } } return n; };
   // misma forma (huella casi igual) y mismo color principal; si las dos tienen categoría, también la misma
   const mainC = it => (it.colors && it.colors[0] || {}).n;
+  const hexNear = (a, b) => { const x = (a.colors[0] || {}).hex, y = (b.colors[0] || {}).hex; if (!x || !y) return true; const v = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const p = v(x), q = v(y); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 28; };
   P.findDup = it => it.phash ? P.S.items.find(o => o.id !== it.id && o.phash && mainC(o) === mainC(it)
-    && (it.uncat || o.uncat || !it.cat || (o.cat === it.cat && (!it.sub || !o.sub || o.sub === it.sub))) && P.hamming(o.phash, it.phash) <= 4) || null : null;
+    && (it.uncat || o.uncat || !it.cat || (o.cat === it.cat && (!it.sub || !o.sub || o.sub === it.sub))) && P.hamming(o.phash, it.phash) <= 6 && hexNear(o, it)) || null : null;
   // completa huellas de prendas viejas, de a poco
   P.backfillHashes = async function(){
-    for (const it of P.S.items.filter(i => !i.phash)) {
+    for (const it of P.S.items.filter(i => !i.phash || i.phash.length !== 64)) {
       try {
         const u = await P.thumbURL(it.id); if (!u) continue;
         const img = new Image(); img.src = u; await img.decode();

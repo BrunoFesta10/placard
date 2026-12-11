@@ -176,7 +176,7 @@
       return;
     }
     // varias fotos: se guardan todas y quedan para revisar
-    const sh = sheet({title: 'Cargando prendas', body: `<p id="lp">Procesando 0 de ${files.length}…</p><div class="prog"><i id="lpb"></i></div>
+    const sh = sheet({title: 'Cargando prendas', body: `${P.C.loki(80)}<p class="small muted" style="text-align:center;margin:0 0 10px">Loki vigila que no se pierda ninguna.</p><p id="lp">Procesando 0 de ${files.length}…</p><div class="prog"><i id="lpb"></i></div>
       <p class="small muted" style="margin-top:14px">${P.S.settings.ai ? 'La IA etiqueta cada prenda; la primera vez tarda más porque descarga el modelo.' : 'Detectando colores de cada foto.'} No cierres la app.</p>`});
     let ok = 0;
     P.AI.onchange = st => { const lp = $('#lp', sh.el); if (lp && st.state === 'loading') lp.textContent = `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`; };

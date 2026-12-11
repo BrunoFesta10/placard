@@ -56,20 +56,38 @@
   };
 
   // ---------- Loki: labrador negro, dibujo propio en SVG ----------
-  C.loki = (size = 120, mood = 'happy') => `<svg class="loki" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Loki, el labrador">
-    <ellipse cx="60" cy="108" rx="34" ry="6" fill="currentColor" opacity=".08"/>
-    <path d="M30 40 C14 42 10 66 18 80 C22 86 30 82 32 74 Z" fill="#141416"/>
-    <path d="M90 40 C106 42 110 66 102 80 C98 86 90 82 88 74 Z" fill="#141416"/>
-    <path d="M60 22 C36 22 28 42 30 60 C32 82 44 98 60 98 C76 98 88 82 90 60 C92 42 84 22 60 22 Z" fill="#232326"/>
-    <path d="M60 58 C48 58 42 68 44 78 C46 90 54 96 60 96 C66 96 74 90 76 78 C78 68 72 58 60 58 Z" fill="#2c2c30"/>
-    <ellipse cx="46" cy="52" rx="5" ry="${mood === 'sleep' ? 1.2 : 5.5}" fill="#0b0b0c"/><ellipse cx="74" cy="52" rx="5" ry="${mood === 'sleep' ? 1.2 : 5.5}" fill="#0b0b0c"/>
-    ${mood === 'sleep' ? '' : '<circle cx="47.6" cy="50.2" r="1.7" fill="#fff"/><circle cx="75.6" cy="50.2" r="1.7" fill="#fff"/>'}
-    <ellipse cx="60" cy="70" rx="8" ry="5.5" fill="#0b0b0c"/><ellipse cx="57.5" cy="68.5" rx="2.2" ry="1.3" fill="#fff" opacity=".35"/>
-    <path d="M60 75 V80 M60 80 C56 84 51 83 49 80 M60 80 C64 84 69 83 71 80" stroke="#0b0b0c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    ${mood === 'happy' ? '<path d="M55 83 C55 92 65 92 65 83 Z" fill="#e8607d"/>' : ''}
-    <path d="M40 96 C46 103 74 103 80 96" stroke="#1f4fc8" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <circle cx="60" cy="104" r="4.2" fill="#f2b705"/>
+  C.loki = (size = 120, mood = 'happy') => {
+    const closed = mood === 'sleep';
+    const eye = (cx) => closed
+      ? `<path d="M${cx-6} 55 Q${cx} 59 ${cx+6} 55" stroke="#0b0b0d" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      : `<ellipse cx="${cx}" cy="55" rx="6.2" ry="6.6" fill="#1a0f0a"/><circle cx="${cx}" cy="55.3" r="4.9" fill="url(#lkIris)"/><circle cx="${cx}" cy="55.6" r="2.6" fill="#120806"/><circle cx="${cx+1.8}" cy="53.4" r="1.5" fill="#fff" opacity=".9"/><circle cx="${cx-1.6}" cy="57.2" r=".7" fill="#fff" opacity=".5"/>`;
+    return `<svg class="loki" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Loki, el labrador">
+    <defs>
+      <radialGradient id="lkHead" cx=".45" cy=".3" r=".75"><stop offset="0" stop-color="#3a3a41"/><stop offset=".55" stop-color="#1c1c20"/><stop offset="1" stop-color="#0e0e11"/></radialGradient>
+      <radialGradient id="lkBody" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#2c2c32"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
+      <radialGradient id="lkIris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#b0703a"/><stop offset="1" stop-color="#5a2f14"/></radialGradient>
+      <linearGradient id="lkEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18181c"/><stop offset="1" stop-color="#070709"/></linearGradient>
+    </defs>
+    <ellipse cx="60" cy="117" rx="36" ry="3" fill="currentColor" opacity=".08"/>
+    <path d="M24 120 C22 100 34 90 60 90 C86 90 98 100 96 120 Z" fill="url(#lkBody)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
+    <path d="M60 12 C41 12 31 25 31 42 C31 52 34 58 39 64 C42 76 46 98 60 98 C74 98 78 76 81 64 C86 58 89 52 89 42 C89 25 79 12 60 12 Z" fill="url(#lkHead)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
+    <path d="M38 22 C29 22 23 30 22 42 C21 54 25 63 30 66 C34 68 37 64 38 58 C39 48 42 34 38 22 Z" fill="url(#lkEar)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
+    <path d="M82 22 C91 22 97 30 98 42 C99 54 95 63 90 66 C86 68 83 64 82 58 C81 48 78 34 82 22 Z" fill="url(#lkEar)" stroke="currentColor" stroke-opacity=".13" stroke-width="1.2"/>
+    <path d="M48 22 C54 19 66 19 72 22 C68 26 52 26 48 22 Z" fill="#4a4a52" opacity=".55"/>
+    <path d="M42 48 Q47 44 53 47" stroke="#45454d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M78 48 Q73 44 67 47" stroke="#45454d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${eye(47)}${eye(73)}
+    <path d="M60 62 C58 66 57 72 57 76" stroke="#3a3a42" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path d="M60 66 C49 66 44 74 44 83 C44 93 51 98 60 98 C69 98 76 93 76 83 C76 74 71 66 60 66 Z" fill="#202025"/>
+    <path d="M50 79 C50 73 70 73 70 79 C70 84 65 87 60 87 C55 87 50 84 50 79 Z" fill="#070708"/>
+    <ellipse cx="55.5" cy="76.5" rx="3.4" ry="1.6" fill="#fff" opacity=".22"/>
+    <ellipse cx="56" cy="81.5" rx="2" ry="1.2" fill="#2a2a2e"/><ellipse cx="64" cy="81.5" rx="2" ry="1.2" fill="#2a2a2e"/>
+    <path d="M60 87 V90 M60 90 C57 93 52 93 49 90.5 M60 90 C63 93 68 93 71 90.5" stroke="#060607" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${mood === 'happy' ? '<path d="M56.8 92 C56.8 97 63.2 97 63.2 92 Z" fill="#c95a6c"/>' : ''}
+    <path d="M37 99 C46 106 74 106 83 99" stroke="#9aa4b0" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="107" r="3.4" fill="#f2b705" stroke="#c69400" stroke-width=".8"/>
   </svg>`;
+  };
 
   // ---------- fechas especiales ----------
   C.special = (date = P.today()) => {

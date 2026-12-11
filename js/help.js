@@ -29,10 +29,11 @@
       <li>"Elegir varias" sirve para cambiar categoría, ocasión o temporada de muchas prendas juntas, o archivarlas.</li>
       <li>Archivá lo que está guardado por temporada o prestado: no aparece en las ideas pero no se borra.</li>
       <li>Marcá favoritas con el corazón: aparecen un poco más.</li>`],
-    ['star', 'Detalles bosteros', `
+    ['star', 'Detalles bosteros (y Loki)', `
       <li>Si cargás una prenda azul y amarilla, la app pregunta si es de Boca. Si decís que sí, queda como prenda oficial y hay festejo.</li>
       <li>También la podés marcar a mano en la ficha de la prenda ("Prenda de Boca").</li>
-      <li>En Stats ves cuántas tenés y cuántas veces las usaste.</li>`],
+      <li>En Stats ves cuántas tenés y cuántas veces las usaste.</li>
+      <li>Loki te acompaña en las pantallas vacías y cuando cargás fotos. Tocalo y salta.</li>`],
     ['cloud', 'Tus datos y el backup', `
       <li>Todo queda solo en este teléfono: fotos, looks y gustos. No se sube a ningún lado.</li>
       <li>Exportá un backup cada tanto (Ajustes → Copia de seguridad) y guardalo en Archivos o iCloud. Con eso lo recuperás en otro teléfono.</li>

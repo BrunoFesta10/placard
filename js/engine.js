@@ -42,7 +42,7 @@
       if (!occs.includes('gym') && mainColor(it) === 'jean') return null; // nada de jean para pilates
       // pilates: calza y tops ajustados van mejor que jogging o buzo (salvo con frío)
       if (['calza','top','musculosa'].includes(it.sub)) s += 0.35;
-      else if (['jogging','buzo'].includes(it.sub) && ctx.temp > 15) s -= 0.2;
+      else if (['jogging','buzo'].includes(it.sub) && ctx.temp > 15) s -= ctx.temp > 24 ? 0.45 : 0.2;
     } else {
       if (occs.length === 1 && occs[0] === 'gym') return null;
       if (occs.length && !occs.includes(occ)) { if (strict) return null; s -= 0.7; }
@@ -66,7 +66,10 @@
     if (strict && (slot === 'top' || slot === 'bottom' || slot === 'dress') && w - tw >= 2.6) return null;
     if (strict && (slot === 'bottom' || slot === 'dress') && tw - w >= 3) return null;
     if (slot === 'shoes' && it.seasons && it.seasons.length) s -= Math.max(0, Math.abs(w - tw) - 1) * 0.35;
-    if (slot === 'shoes' && t > 26 && (it.sub === 'botinetas' || it.sub === 'botas')) s -= 0.8;
+    if (slot === 'shoes' && (it.sub === 'botinetas' || it.sub === 'botas') && !ctx.rain) {
+      // botas con calor no: suave desde 20°, fuerte desde 26°
+      if (t > 26) s -= 0.8; else if (t > 20) s -= (it.sub === 'botas' ? 0.5 : 0.3) * Math.min(1, (t - 20) / 4);
+    }
     // frescura (para no repetir)
     const last = E.lastWornBefore(ctx.hist, it.id, ctx.date);
     const k = slot === 'shoes' || slot === 'bag' || slot === 'jewel' || slot === 'acc' ? 0.3 : slot === 'outer' ? 0.5 : 1;

@@ -39,6 +39,10 @@
     if (occ === 'gym') {
       if (!(occs.includes('gym') || (!occs.length && GYM_OK.has(it.sub)))) return null;
       if (slot === 'dress' || slot === 'jewel') return null;
+      if (!occs.includes('gym') && mainColor(it) === 'jean') return null; // nada de jean para pilates
+      // pilates: calza y tops ajustados van mejor que jogging o buzo (salvo con frío)
+      if (['calza','top','musculosa'].includes(it.sub)) s += 0.35;
+      else if (['jogging','buzo'].includes(it.sub) && ctx.temp > 15) s -= 0.2;
     } else {
       if (occs.length === 1 && occs[0] === 'gym') return null;
       if (occs.length && !occs.includes(occ)) { if (strict) return null; s -= 0.7; }

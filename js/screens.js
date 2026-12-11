@@ -104,6 +104,8 @@
   // ---- Agregar ----
   A.openAdd = function(){
     const aiSt = A.aiState(), aiOn = aiSt.ok;
+    // ir bajando la IA mientras elige las fotos
+    if (aiOn && P.AI.status().state === 'off') P.AI.load().catch(() => {});
     let cat = A.addCat || null;
     const sh = sheet({title: 'Agregar prendas', body: `
       <p class="muted" style="margin-top:0">¿Qué vas a cargar? Si elegís varias fotos juntas de la misma categoría, ahorrás tiempo.</p>
@@ -605,6 +607,7 @@
         <div class="kpi"><b>${pctUsed}%</b><span>del placard usado en 30 días</span></div>
         <div class="kpi"><b>${avg}</b><span>puntaje promedio</span></div>
       </div>
+      ${(() => { const nb = items.filter(i => i.boca).length; if (!nb) return ''; const wb = logs.filter(l => l.ids.some(id => (P.S.items.find(x => x.id === id) || {}).boca)).length; return `<div class="boca-ok" style="margin-top:12px"><span class="boca-dot"></span><b>${nb} ${nb === 1 ? 'prenda' : 'prendas'} de Boca</b><span class="small muted">${wb ? `usadas ${wb} ${wb === 1 ? 'vez' : 'veces'}` : 'Aguante'}</span></div>`; })()}
       <div class="sec"><h2>Lo que más usás</h2></div>
       ${most.length ? `<div class="hlist">${most.map(i => U.tile(i, `<span class="cnt">${uses(i.id)} ${uses(i.id) === 1 ? 'vez' : 'veces'}</span>`)).join('')}</div>` : '<p class="muted">Anotá en el calendario lo que te ponés y acá aparece tu top.</p>'}
       <div class="sec"><h2>Olvidadas</h2><span class="small muted">más de 3 semanas sin usar</span></div>

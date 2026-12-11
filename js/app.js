@@ -141,6 +141,7 @@
       <div class="chips">${occChips}</div>
       <div style="margin-top:10px">${body}</div>
       ${quizTip}
+      ${A.backupDue() ? `<div class="banner" style="margin-top:18px"><span><b>¿Hacemos un backup?</b> Tus prendas y looks viven solo en este teléfono. Guardá una copia en Archivos o iCloud.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn sm pri" id="bkNow">Guardar</button><button class="ibtn" id="bkLater" aria-label="Más tarde">${ic('x')}</button></div></div>` : ''}
       ${review ? `<div class="banner" style="margin-top:18px"><span>Tenés <b>${review}</b> ${review === 1 ? 'prenda' : 'prendas'} sin revisar. Revisarlas mejora las sugerencias.</span><button class="btn sm" id="goReview">Revisar</button></div>` : ''}
     </div>`;
     // eventos
@@ -151,6 +152,8 @@
     $('#goAdd', v) && ($('#goAdd', v).onclick = () => { A.go('placard'); A.openAdd(); });
     $('#goDemo', v) && ($('#goDemo', v).onclick = async () => { await A.loadSamples(); A.render(); });
     $('#goHelp', v) && ($('#goHelp', v).onclick = () => A.openHelp());
+    $('#bkNow', v) && ($('#bkNow', v).onclick = async () => { await A.exportBackup(); A.render(); });
+    $('#bkLater', v) && ($('#bkLater', v).onclick = () => { try { localStorage.setItem('placande:bkSnooze', Date.now() + 7 * 864e5); } catch(e){} A.render(); });
     $('#goQuiz', v) && ($('#goQuiz', v).onclick = () => A.styleQuiz());
     $('#quizOff', v) && ($('#quizOff', v).onclick = () => { try { localStorage.setItem('placard:quizTip', 'off'); } catch(e){} A.render(); });
     $('#tipOff', v) && ($('#tipOff', v).onclick = () => { try { localStorage.setItem('placard:installTip', 'off'); } catch(e){} A.render(); });
@@ -410,6 +413,16 @@
     if (focus === 'city') setTimeout(() => { $('#stCity', el).focus(); $('#stCity', el).select(); }, 350);
   };
 
+  function markBackup(){ P.S.settings.lastBackup = Date.now(); P.saveSettings(); }
+  // recordatorio: los datos viven solo en el teléfono
+  A.backupDue = function(){
+    const items = P.S.items.filter(i => !i.sample);
+    if (items.length < 15) return false;
+    let off = 0; try { off = +localStorage.getItem('placande:bkSnooze') || 0; } catch(e){}
+    if (Date.now() < off) return false;
+    const last = P.S.settings.lastBackup || 0, first = Math.min(...items.map(i => i.created || Date.now()));
+    return last ? Date.now() - last > 30 * 864e5 : Date.now() - first > 10 * 864e5;
+  };
   A.exportBackup = async function(prog){
     try {
       prog && prog.classList.remove('hide');
@@ -419,19 +432,19 @@
       if (window.claude && window.claude.use) {
         const dl = await Promise.race([window.claude.use('downloads').catch(() => null), new Promise(r => setTimeout(() => r(null), 5000))]);
         if (dl) {
-          try { await dl.save({filename: name, data: json}); toast('Backup listo'); return; }
+          try { await dl.save({filename: name, data: json}); markBackup(); toast('Backup listo'); return; }
           catch(e){ toast('No se guardó el backup'); return; }
         }
       }
       const file = new File([json], name, {type: 'application/json'});
       if (navigator.canShare && navigator.canShare({files: [file]})) {
-        try { await navigator.share({files: [file], title: 'Backup de Placande'}); toast('Backup listo'); return; }
+        try { await navigator.share({files: [file], title: 'Backup de Placande'}); markBackup(); toast('Backup listo'); return; }
         catch(e){ if (e.name === 'AbortError') return; }
       }
       const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast('Backup descargado');
+      markBackup(); toast('Backup descargado');
     } catch(e){ toast('No se pudo exportar: ' + e.message); }
     finally { prog && setTimeout(() => prog.classList.add('hide'), 800); }
   };

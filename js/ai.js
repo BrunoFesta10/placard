@@ -26,7 +26,7 @@
   const FORM = [['sporty athletic',1],['casual everyday',2],['smart casual',3],['elegant formal',4],['glamorous evening party',5]];
 
   // varias frases por tipo de prenda y se promedian (ensamble de prompts: más estable con fotos caseras)
-  const TPL = ['a photo of a {}', 'a product photo of a {}, women\'s fashion', 'a {} laid flat on a bed', 'a {} hanging on a hanger'];
+  const TPL = ['a photo of a {}', 'a product photo of a {}', 'a close-up photo of a {}', 'a photo of a {} on a white background'];
   const prompts = () => [
     ...SUBS.flatMap(s => TPL.map(t => t.replace('{}', s[0]))),
     ...PATS.map(p => `a photo of ${p[0]} clothing`),

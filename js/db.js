@@ -80,6 +80,7 @@
     P.S.logs = (logs || []).sort((a,b) => a.date < b.date ? 1 : -1);
     P.S.prefs = Object.assign(P.newPrefs(), prefs || {});
     P.S.settings = Object.assign({}, P.DEFAULT_SETTINGS, settings || {});
+    if (!P.S.settings.name && !P.S.settings.nameSet) P.S.settings.name = P.DEFAULT_SETTINGS.name;
   };
   P.saveItem = it => { if (P.metalize) P.metalize(it); return DB.put('items', it); };
   P.saveOutfit = o => DB.put('outfits', o);

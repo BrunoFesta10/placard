@@ -356,7 +356,7 @@
     renderAI(ai); P.AI.onchange = renderAI;
     $('#stQuiz', el).onclick = () => A.styleQuiz();
     $('#stHelp', el).onclick = () => A.openHelp();
-    $('#stName', el).onchange = async e => { s.name = e.target.value.trim(); await P.saveSettings(); A.render(); };
+    $('#stName', el).onchange = async e => { s.name = e.target.value.trim(); s.nameSet = true; await P.saveSettings(); A.render(); };
     const find = async () => {
       const q = $('#stCity', el).value.trim(); if (!q) return;
       const box = $('#stRes', el); box.innerHTML = '<span class="loader"></span>';

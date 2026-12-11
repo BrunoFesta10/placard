@@ -48,7 +48,7 @@
     const W = 1080, H = 1350, pad = 48, top = 150, bottom = 70;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#f7f2ef'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f3f6fc'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#1b1719'; ctx.font = '700 58px Outfit, -apple-system, system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(title || 'Mi look', pad, 96);
     if (sub) { ctx.fillStyle = '#7a6f74'; ctx.font = '500 32px Outfit, -apple-system, system-ui, sans-serif'; ctx.fillText(sub, pad, 136); }
@@ -66,7 +66,7 @@
       }
       ctx.restore();
     });
-    ctx.fillStyle = '#e8436f'; ctx.font = '700 28px Outfit, -apple-system, system-ui, sans-serif';
+    ctx.fillStyle = '#1f4fc8'; ctx.font = '700 28px Outfit, -apple-system, system-ui, sans-serif';
     ctx.fillText('Placande.', pad, H - 34);
     return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   };

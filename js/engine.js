@@ -210,6 +210,8 @@
     const never = parts.find(p => p.notes.includes('never'));
     if (rescue) reasons.push(`Rescata ${art(rescue.it)}: hace ${rescue.notes.find(n => n.startsWith('rescue')).split(':')[1]} días que no lo usás`);
     else if (never) reasons.push(`Estrena ${art(never.it)} en el calendario`);
+    const boca = items.find(it => it.boca);
+    if (boca) reasons.unshift(`Con ${art(boca)} de Boca. Aguante`);
     return {score: s, learned: learned + itemLearn * 0.2, reasons: reasons.slice(0, 4)};
   };
   function art(it){ return `tu ${it.sub || P.CAT[it.cat].one.toLowerCase()}`; }

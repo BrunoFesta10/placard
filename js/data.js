@@ -65,11 +65,11 @@ P.SEASONS = [
 ];
 P.OCCASIONS = [
   {id:'diario', n:'Día a día', f:2.3},
-  {id:'trabajo', n:'Trabajo', f:3.4},
+  {id:'trabajo', n:'Trabajo', f:3.0},
   {id:'facu', n:'Facu', f:2.2},
   {id:'salida', n:'Salida', f:3.4},
   {id:'evento', n:'Evento', f:4.5},
-  {id:'gym', n:'Gym', f:1.5}
+  {id:'gym', n:'Pilates', f:1.5}
 ];
 P.OCC = Object.fromEntries(P.OCCASIONS.map(o => [o.id, o]));
 P.FORMALITY = ['', 'Deportivo', 'Casual', 'Arreglado casual', 'Elegante', 'De gala'];

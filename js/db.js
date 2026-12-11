@@ -67,7 +67,7 @@
 
   // Estado en memoria (todo menos las fotos)
   P.S = {items:[], outfits:[], logs:[], prefs:null, settings:null};
-  P.DEFAULT_SETTINGS = {city:'Buenos Aires', lat:-34.6037, lon:-58.3816, ai:!/claude/.test(location.hostname), aiModel:'Xenova/clip-vit-base-patch32', name:'Candela', manualTemp:null};
+  P.DEFAULT_SETTINGS = {city:'Buenos Aires', lat:-34.6037, lon:-58.3816, ai:!/claude/.test(location.hostname), aiModel:'Xenova/clip-vit-base-patch32', name:'Cande', manualTemp:null};
   P.newPrefs = () => ({color:{}, colorPair:{}, itemPair:{}, item:{}, pattern:{}, itemOcc:{}, events:0});
 
   P.load = async function(){

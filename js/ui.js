@@ -78,7 +78,7 @@
   U.tile = (it, extra = '') => `<button class="tile" data-item="${P.esc(it.id)}" aria-label="${P.esc(U.itemLabel(it))}">${U.img(it.id, U.itemLabel(it))}
     ${it.fav ? `<span class="fav">${U.ic('heart')}</span>` : ''}
     <span class="cs">${(it.colors || []).map(c => `<i style="background:${P.esc(c.hex)}"></i>`).join('')}</span>
-    ${it.needsReview ? '<span class="flag">revisar</span>' : ''}${extra}</button>`;
+    ${it.needsReview ? '<span class="flag">revisar</span>' : it.boca ? '<span class="flag boca" title="Prenda de Boca">CABJ</span>' : ''}${extra}</button>`;
 
   U.collage = function(ids, opts = {}){
     const its = ids.map(U.itemById).filter(Boolean);

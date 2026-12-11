@@ -35,6 +35,7 @@
 
   // ---------- HOY ----------
   function defaultOcc(){
+    const sp = P.C.special(P.today(A.hoy.day)); if (sp) return sp.occ;
     const d = P.parseYmd(P.today(A.hoy.day)).getDay();
     // prendas usadas recientemente por ocasión: la ocasión más común ese día de la semana
     const cnt = {};
@@ -91,13 +92,13 @@
     const occChips = P.OCCASIONS.map(o => `<button class="chip" data-occ="${o.id}" aria-pressed="${o.id === A.hoy.occ}">${o.n}</button>`).join('');
     let body = '';
     if (!P.S.items.length) {
-      body = `<div class="empty card fadein">${ic('hanger', '')}<h3>Tu placard está vacío</h3>
+      body = `<div class="empty card fadein">${P.C.loki(110)}<h3>Tu placard está vacío</h3><p class="small muted" style="margin:-4px 0 8px">Loki ya está listo para ayudarte a ordenar.</p>
         <p>Sacale una foto a cada prenda y la app detecta sus colores. Con unas pocas remeras, pantalones y un calzado ya puede armar outfits.</p>
         <div class="stack"><button class="btn pri block" id="goAdd">${ic('camera')}Agregar mis prendas</button>
         <button class="btn block" id="goDemo">Probar con prendas de ejemplo</button>
         <button class="btn block ghost" id="goHelp">¿Cómo funciona?</button></div></div>`;
     } else if (!canDress()) {
-      body = `<div class="empty card">${ic('shirt', '')}<h3>Faltan prendas para armar un outfit</h3><p>Necesito al menos una parte de arriba y una de abajo, o un vestido.${P.S.items.some(i => i.needsReview) ? ' Las prendas sin revisar no se usan hasta que confirmes su categoría.' : ''}</p><button class="btn pri" id="goAdd">${ic('plus')}Agregar prendas</button></div>`;
+      body = `<div class="empty card">${P.C.loki(90, 'curious')}<h3>Faltan prendas para armar un outfit</h3><p>Necesito al menos una parte de arriba y una de abajo, o un vestido.${P.S.items.some(i => i.needsReview) ? ' Las prendas sin revisar no se usan hasta que confirmes su categoría.' : ''}</p><button class="btn pri" id="goAdd">${ic('plus')}Agregar prendas</button></div>`;
     } else {
       const key = `${date}|${A.hoy.occ}|${Math.round(ctx.temp)}|${ctx.rain}|${A.hoy.gen}`;
       const byId = new Map(P.S.items.map(i => [i.id, i]));
@@ -128,8 +129,12 @@
     let quizOff = false; try { quizOff = localStorage.getItem('placard:quizTip') === 'off'; } catch(e){}
     const quizTip = canDress() && !A.quizDone() && !quizOff
       ? `<div class="banner" style="margin-top:18px"><span><b>Contame tu estilo</b>: colores, estampados y si sos friolenta. Toma un minuto y mejora las ideas desde hoy.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn sm pri" id="goQuiz">Dale</button><button class="ibtn" id="quizOff" aria-label="Ahora no">${ic('x')}</button></div></div>` : '';
+    const sp = P.C.special(date);
+    const special = sp ? `<div class="special">${P.C.loki(56)}<div><b>${esc(sp.title)}</b><span>${esc(sp.text)}</span></div></div>` : '';
+    if (sp && A.hoy.day === 0) P.C.celebrateDay();
     v.innerHTML = `<div class="fadein">${installTip}
       <div class="row between" style="margin:6px 0 2px"><div><h1>${hello}</h1><div class="muted">${esc(P.cap(U.fmtDate(date)))}</div></div></div>
+      ${special}
       <div class="seg" style="margin:12px 0 0"><button data-day="0" aria-pressed="${A.hoy.day === 0}">Hoy</button><button data-day="1" aria-pressed="${A.hoy.day === 1}">Mañana</button></div>
       ${wx}
       <div class="sec"><h3>¿Para qué es?</h3></div>
@@ -339,7 +344,7 @@
       </div>
       ${P.S.items.some(i => i.sample) ? `<button class="btn block" id="stSamples" style="margin-top:14px">Quitar las prendas de ejemplo</button>` : ''}
       <div style="margin:22px 0 8px"><button class="btn block ghost" id="stWipe" style="color:var(--acc)">${ic('trash')}Borrar todo el placard</button></div>
-      <p class="small muted" style="text-align:center">Placande · hecha para Candela · clima de Open-Meteo</p>`});
+      <p class="small muted" style="text-align:center">Placande · hecha para Cande · clima de Open-Meteo</p>`});
     const el = sh.el;
     const renderAI = st => {
       const box = $('#aiStat', el); if (!box) return;

@@ -1,7 +1,7 @@
 // Service worker: la app funciona sin conexión (excepto el clima y la descarga del modelo de IA).
 const V = 'placard-v3';
 const CORE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png',
-  'js/data.js', 'js/db.js', 'js/color.js', 'js/ai.js', 'js/engine.js', 'js/weather.js', 'js/ui.js', 'js/app.js', 'js/screens.js', 'js/quiz.js', 'js/help.js', 'js/share.js', 'js/samples.js'];
+  'js/data.js', 'js/db.js', 'js/color.js', 'js/ai.js', 'js/engine.js', 'js/weather.js', 'js/ui.js', 'js/candela.js', 'js/app.js', 'js/screens.js', 'js/quiz.js', 'js/help.js', 'js/share.js', 'js/samples.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('placard-') && k !== V && k !== V + '-ext').map(k => caches.delete(k)))).then(() => self.clients.claim()));

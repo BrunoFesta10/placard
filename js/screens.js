@@ -11,7 +11,7 @@
     const colorsPresent = [...new Set(P.S.items.map(E.mainColor))];
     const review = P.S.items.filter(i => i.needsReview).length;
     v.innerHTML = `<div class="fadein">
-      <div class="row between" style="margin:6px 0 4px"><h1>Mi placard</h1><div class="row"><span class="muted">${P.S.items.length} prendas</span>${P.S.items.length ? `<button class="btn sm" id="selMode">${st.sel ? 'Listo' : 'Elegir varias'}</button>` : ''}</div></div>
+      <div class="row between" style="margin:6px 0 4px"><h1>Mi placard</h1><div class="row"><span class="muted">${P.S.items.length} ${P.S.items.length === 1 ? "prenda" : "prendas"}</span>${P.S.items.length ? `<button class="btn sm" id="selMode">${st.sel ? 'Listo' : 'Elegir varias'}</button>` : ''}</div></div>
       ${review ? `<div class="banner"><span><b>${review}</b> sin revisar</span><button class="btn sm" id="goReview">Revisar</button></div>` : ''}
       <div class="searchbar"><input type="search" id="q" placeholder="Buscar: jean, negro, floral…" value="${esc(st.q)}" aria-label="Buscar prendas">
         <select id="sort" aria-label="Ordenar" style="width:auto">${SORTS.map(s => `<option value="${s[0]}" ${st.sort === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></div>
@@ -195,7 +195,7 @@
     }
     sh.close(); P.AI.onchange = null;
     A.hoy.list = null;
-    toast(`${ok} prendas agregadas`);
+    toast(`${ok} ${ok === 1 ? "prenda agregada" : "prendas agregadas"}`);
     A.render();
     if (P.S.items.some(i => i.needsReview)) setTimeout(() => A.reviewQueue(), 400);
   };
@@ -254,6 +254,8 @@
         ${!isNew ? `<div class="row" style="margin-top:12px"><span class="badge">${hist.length ? `Usada ${hist.length} ${hist.length === 1 ? 'vez' : 'veces'}` : 'Sin usar todavía'}</span>${hist.length ? `<span class="small muted">última: ${esc(U.fmtDate(hist[hist.length - 1], false))}</span>` : ''}</div>
           ${it.uncat ? "" : `<button class="btn block" id="edCombo" style="margin-top:10px">${ic('spark')}Armar outfits con esta prenda</button>`}` : ''}
         ${it.uncat ? `<div class="banner" style="margin-top:12px"><span>${aiMsg()}</span></div>` : ''}
+        ${it.boca == null && P.C.looksBoca(it) ? `<div class="banner boca-q" style="margin-top:12px"><span><b>¿Es de Boca?</b> Azul y oro… tiene toda la pinta.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn sm pri" data-boca="1">¡Sí!</button><button class="btn sm" data-boca="0">No</button></div></div>` : ''}
+        ${it.boca ? `<div class="boca-ok" style="margin-top:12px"><span class="boca-dot"></span><b>Prenda oficial de Boca</b><span class="small muted">Aguante</span></div>` : ''}
         <label class="f">Categoría${it.uncat ? ' <span style="color:var(--acc)">· elegí una</span>' : ''}</label>
         <div class="wrapchips" id="edCats">${P.CATS.map(c => `<button class="chip" data-k="cat" data-v="${c.id}" aria-pressed="${!it.uncat && c.id === it.cat}">${c.one}</button>`).join('')}</div>
         ${it.uncat ? '' : `<label class="f">Tipo</label>
@@ -265,11 +267,12 @@
         <div class="wrapchips">${P.PATTERNS.map(p => `<button class="chip" data-k="pattern" data-v="${esc(p)}" aria-pressed="${p === (it.pattern || 'liso')}">${esc(P.cap(p))}</button>`).join('')}</div>
         <label class="f">Temporada <span style="font-weight:400">(ninguna = todo el año)</span></label>
         <div class="wrapchips">${P.SEASONS.map(s => `<button class="chip" data-m="seasons" data-v="${s.id}" aria-pressed="${it.seasons.includes(s.id)}">${s.n}</button>`).join('')}</div>
-        <label class="f">Ocasiones <span style="font-weight:400">(ninguna = sirve para cualquiera menos gym)</span></label>
+        <label class="f">Ocasiones <span style="font-weight:400">(ninguna = sirve para cualquiera menos pilates)</span></label>
         <div class="wrapchips">${P.OCCASIONS.map(o => `<button class="chip" data-m="occasions" data-v="${o.id}" aria-pressed="${it.occasions.includes(o.id)}">${o.n}</button>`).join('')}</div>
         <label class="f" for="edForm">Formalidad: <b style="color:var(--ink)">${P.FORMALITY[it.formality]}</b></label>
         <input type="range" id="edForm" min="1" max="5" step="1" value="${it.formality}" style="width:100%">
-        <div class="toggle" style="margin-top:10px"><span>${ic('heart')} Favorita</span><input type="checkbox" id="edFav" ${it.fav ? 'checked' : ''} aria-label="Favorita"></div>
+        <div class="toggle" style="margin-top:10px"><span><span class="boca-dot"></span> Prenda de Boca</span><input type="checkbox" id="edBoca" ${it.boca ? 'checked' : ''} aria-label="Prenda de Boca"></div>
+        <div class="toggle"><span>${ic('heart')} Favorita</span><input type="checkbox" id="edFav" ${it.fav ? 'checked' : ''} aria-label="Favorita"></div>
         <div class="toggle"><span>Archivada <span class="small muted">(guardada o fuera de temporada: no aparece en sugerencias)</span></span><input type="checkbox" id="edArch" ${it.archived ? 'checked' : ''} aria-label="Archivada"></div>
         <label class="f" for="edNotes">Notas</label>
         <input type="text" id="edNotes" value="${esc(it.notes)}" placeholder="Marca, talle, de quién es…">
@@ -299,6 +302,9 @@
       });
       $('#edForm', body).oninput = e => { it.formality = +e.target.value; $('label[for=edForm] b', body).textContent = P.FORMALITY[it.formality]; };
       $('#edFav', body).onchange = e => { it.fav = e.target.checked; };
+      const setBoca = v => { const was = it.boca; it.boca = v; if (v && !was) { P.C.celebrate(); toast('¡Prenda oficial de Boca! Dale Bo'); } keepScroll(render); };
+      $('#edBoca', body).onchange = e => setBoca(e.target.checked);
+      $$('[data-boca]', body).forEach(b => b.onclick = () => setBoca(b.dataset.boca === '1'));
       $('#edArch', body).onchange = e => { it.archived = e.target.checked; };
       $('#edNotes', body).oninput = e => { it.notes = e.target.value; };
       $('#edDel', body) && ($('#edDel', body).onclick = async () => {
@@ -393,7 +399,7 @@
       <div style="margin-top:14px">${list.length ? `<div class="looks">${list.map((x, i) => `<button class="look" data-look="${i}">${U.collage(x.ids)}
         <div class="m">${x.l ? `<b>${esc(P.cap(U.fmtDate(x.l.date, false)))}</b>${x.l.rating ? '★'.repeat(x.l.rating) : esc(P.OCC[x.l.occ] ? P.OCC[x.l.occ].n : '')}`
           : `<b>${esc(x.o.name || (P.OCC[x.o.occ] ? P.OCC[x.o.occ].n : 'Look'))}</b>${x.o.rating ? '★'.repeat(x.o.rating) : x.o.source === 'manual' ? 'armado por vos' : 'sugerido'}`}</div></button>`).join('')}</div>`
-        : `<div class="empty">${ic('looks', '')}<h3>${st === 'worn' ? 'Todavía no anotaste looks' : st === 'liked' ? 'Todavía no hay likes' : 'Sin looks guardados'}</h3><p>${st === 'worn' ? 'Tocá "Me lo pongo" en una sugerencia o anotá lo que te pusiste desde el calendario.' : 'Guardá sugerencias que te gusten con el marcador, o armá tus propios looks.'}</p></div>`}</div></div>`;
+        : `<div class="empty">${P.C.loki(96, 'sleep')}<h3>${st === 'worn' ? 'Todavía no anotaste looks' : st === 'liked' ? 'Todavía no hay likes' : 'Sin looks guardados'}</h3><p>${st === 'worn' ? 'Tocá "Me lo pongo" en una sugerencia o anotá lo que te pusiste desde el calendario.' : 'Guardá sugerencias que te gusten con el marcador, o armá tus propios looks.'}</p></div>`}</div></div>`;
     $$('[data-lt]', v).forEach(b => b.onclick = () => { A.looksTab = b.dataset.lt; A.render(); });
     $('#build', v).onclick = () => A.builder({});
     $$('[data-look]', v).forEach(b => b.onclick = () => { const x = list[+b.dataset.look]; x.l ? A.openDay(x.l.date) : openLook(x.o); });
@@ -554,7 +560,7 @@
   // ================= STATS =================
   A.renderStats = function(v){
     const items = P.S.items.filter(i => !i.archived), logs = P.S.logs, hist = E.history(), today = P.today();
-    if (!items.length) { v.innerHTML = `<h1 style="margin:6px 0 12px">Stats</h1><div class="empty">${ic('chart', '')}<h3>Sin datos todavía</h3><p>Cuando cargues prendas y anotes lo que usás, acá vas a ver qué te ponés más, qué quedó olvidado y tus colores.</p></div>`; return; }
+    if (!items.length) { v.innerHTML = `<h1 style="margin:6px 0 12px">Stats</h1><div class="empty">${P.C.loki(96, 'sleep')}<h3>Sin datos todavía</h3><p>Cuando cargues prendas y anotes lo que usás, acá vas a ver qué te ponés más, qué quedó olvidado y tus colores.</p></div>`; return; }
     const uses = id => (hist.get(id) || []).length;
     const last30 = logs.filter(l => P.daysBetween(l.date, today) < 30 && l.date <= today);
     const used30 = new Set(last30.flatMap(l => l.ids));

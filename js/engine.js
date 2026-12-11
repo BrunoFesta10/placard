@@ -57,7 +57,7 @@
     const t = ctx.temp + (q.thermal || 0), tw = targetWarm(t), w = E.warmth(it);
     if (t < 17 && COLD_BAN.has(it.sub)) return null;
     if (t > 22 && HOT_BAN.has(it.sub)) { if (strict) return null; s -= 1; }
-    if ((it.sub === 'bufanda' || it.sub === 'gorro') && t > 16) return null;
+    if ((it.sub === 'bufanda' || it.sub === 'gorro') && t > 15) return null;
     if (ctx.rain && (it.sub === 'sandalias' || it.sub === 'ojotas' || it.sub === 'sobre')) s -= 0.8;
     if (ctx.rain && (it.sub === 'botas' || it.sub === 'botinetas' || it.sub === 'piloto')) { s += 0.35; notes.push('rain'); }
     if (slot === 'top') s -= w > tw ? (w - tw) * 0.55 : (tw - w) * 0.18;

@@ -286,7 +286,13 @@
     await P.saveLog(l);
     await E.learn(ids, 0.6, occ);
     if (o) { o.saved = o.saved || false; }
-    toast(date === P.today() ? 'Anotado en el calendario. ¡A brillar!' : 'Anotado para ' + U.fmtDate(date, false));
+    const undo = async () => {
+      const i = P.S.logs.indexOf(l); if (i < 0) return;
+      P.S.logs.splice(i, 1); await P.DB.del('logs', l.id); await E.learn(ids, -0.6, occ);
+      if (prev) { P.S.logs.push(prev); P.S.logs.sort((a, b) => a.date < b.date ? 1 : -1); await P.saveLog(prev); await E.learn(prev.ids, 0.6, prev.occ); }
+      toast('Listo, lo saqué del calendario', 1800); A.render();
+    };
+    toast(date === P.today() ? 'Anotado en el calendario. ¡A brillar!' : 'Anotado para ' + U.fmtDate(date, false), 4500, {label: 'Deshacer', fn: undo});
     return true;
   };
 

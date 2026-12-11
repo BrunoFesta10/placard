@@ -168,7 +168,7 @@
         it._photo = ph;
         if (P.S.settings.ai) {
           toast('La IA está mirando la prenda…', 240000);
-          P.AI.onchange = st => { if (st.state === 'loading') toast(`Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`, 240000); };
+          P.AI.onchange = st => { if (st.state === 'loading') toast((st.progress >= 0.99 ? 'Preparando la IA (solo la primera vez)…' : `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`), 240000); };
           const ok = await aiTag(it, ph.thumb, preset);
           P.AI.onchange = null;
           toast(ok ? 'Listo' : 'La IA no pudo mirar la foto: elegí la categoría', ok ? 600 : 2500);
@@ -181,7 +181,7 @@
     const sh = sheet({title: 'Cargando prendas', body: `${P.C.loki(80)}<p class="small muted" style="text-align:center;margin:0 0 10px">Loki vigila que no se pierda ninguna.</p><p id="lp">Procesando 0 de ${files.length}…</p><div class="prog"><i id="lpb"></i></div>
       <p class="small muted" style="margin-top:14px">${P.S.settings.ai ? 'La IA etiqueta cada prenda; la primera vez tarda más porque descarga el modelo.' : 'Detectando colores de cada foto.'} No cierres la app.</p>`});
     let ok = 0;
-    P.AI.onchange = st => { const lp = $('#lp', sh.el); if (lp && st.state === 'loading') lp.textContent = `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`; };
+    P.AI.onchange = st => { const lp = $('#lp', sh.el); if (lp && st.state === 'loading') lp.textContent = (st.progress >= 0.99 ? 'Preparando la IA (solo la primera vez)…' : `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`); };
     for (let i = 0; i < files.length; i++) {
       try {
         const ph = await P.processPhoto(files[i]);

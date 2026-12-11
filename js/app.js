@@ -354,7 +354,7 @@
     const el = sh.el;
     const renderAI = st => {
       const box = $('#aiStat', el); if (!box) return;
-      if (st.state === 'loading') box.innerHTML = `<span class="loader"></span> Descargando modelo… ${Math.round(st.progress * 100)}%`;
+      if (st.state === 'loading') box.innerHTML = (st.progress >= 0.99 ? `<span class="loader"></span> Preparando la IA…` : `<span class="loader"></span> Descargando modelo… ${Math.round(st.progress * 100)}%`);
       else if (st.state === 'ready') box.innerHTML = `${ic('check')} IA lista en este teléfono`;
       else if (st.state === 'error') box.innerHTML = `No se pudo cargar la IA (${esc(st.err.slice(0, 80))}). Las prendas se etiquetan por color y las corregís a mano.`;
       else box.textContent = s.ai ? 'Se carga al agregar la próxima prenda.' : '';

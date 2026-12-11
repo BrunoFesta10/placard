@@ -166,6 +166,7 @@
         const it = blankItem(preset);
         it.colors = ph.colors;
         it._photo = ph;
+        it.phash = ph.hash; const dup = P.findDup(it); if (dup) it.dupOf = dup.id;
         if (P.S.settings.ai) {
           toast('La IA está mirando la prenda…', 240000);
           P.AI.onchange = st => { if (st.state === 'loading') toast((st.progress >= 0.99 ? 'Preparando la IA (solo la primera vez)…' : `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`), 240000); };
@@ -180,15 +181,16 @@
     // varias fotos: se guardan todas y quedan para revisar
     const sh = sheet({title: 'Cargando prendas', body: `${P.C.loki(80)}<p class="small muted" style="text-align:center;margin:0 0 10px">Loki vigila que no se pierda ninguna.</p><p id="lp">Procesando 0 de ${files.length}…</p><div class="prog"><i id="lpb"></i></div>
       <p class="small muted" style="margin-top:14px">${P.S.settings.ai ? 'La IA etiqueta cada prenda; la primera vez tarda más porque descarga el modelo.' : 'Detectando colores de cada foto.'} No cierres la app.</p>`});
-    let ok = 0;
+    let ok = 0, dups = 0;
     P.AI.onchange = st => { const lp = $('#lp', sh.el); if (lp && st.state === 'loading') lp.textContent = (st.progress >= 0.99 ? 'Preparando la IA (solo la primera vez)…' : `Descargando la IA (solo la primera vez)… ${Math.round(st.progress * 100)}%`); };
     for (let i = 0; i < files.length; i++) {
       try {
         const ph = await P.processPhoto(files[i]);
         const it = blankItem(preset);
         it.colors = ph.colors;
+        it.phash = ph.hash; const dup = P.findDup(it); if (dup) { it.dupOf = dup.id; dups++; }
         const tagged = await aiTag(it, ph.thumb, preset);
-        it.needsReview = tagged ? (!preset && it.aiConf < 55) : !preset;
+        it.needsReview = (tagged ? (!preset && it.aiConf < 55) : !preset) || !!it.dupOf;
         await P.savePhoto(it.id, ph.full, ph.thumb);
         P.S.items.unshift(it); await P.saveItem(it); ok++;
       } catch(e){ console.warn(e); }
@@ -197,7 +199,7 @@
     }
     sh.close(); P.AI.onchange = null;
     A.hoy.list = null;
-    toast(`${ok} ${ok === 1 ? "prenda agregada" : "prendas agregadas"}`);
+    toast(`${ok} ${ok === 1 ? "prenda agregada" : "prendas agregadas"}` + (dups ? `. ${dups === 1 ? 'Una parece repetida' : dups + ' parecen repetidas'}: fijate al revisar` : ''), dups ? 4000 : 2000);
     A.render();
     if (P.S.items.some(i => i.needsReview)) setTimeout(() => A.reviewQueue(), 400);
   };
@@ -257,6 +259,7 @@
         ${!isNew ? `<div class="row" style="margin-top:12px"><span class="badge">${hist.length ? `Usada ${hist.length} ${hist.length === 1 ? 'vez' : 'veces'}` : 'Sin usar todavía'}</span>${hist.length ? `<span class="small muted">última: ${esc(U.fmtDate(hist[hist.length - 1], false))}</span>` : ''}</div>
           ${it.uncat ? "" : `<button class="btn block" id="edCombo" style="margin-top:10px">${ic('spark')}Armar outfits con esta prenda</button>`}` : ''}
         ${it.uncat ? `<div class="banner" style="margin-top:12px"><span>${aiMsg()}</span></div>` : ''}
+        ${it.dupOf && U.itemById(it.dupOf) ? `<div class="banner dup" style="margin-top:12px"><span class="mini">${U.img(it.dupOf)}</span><span><b>¿Repetida?</b> Se parece mucho a ${E.art(U.itemById(it.dupOf))} que ya cargaste.${isNew ? ' Si es la misma, tocá Descartar.' : ' Si es la misma, podés borrar esta.'}</span><button class="btn sm" id="notDup">Es otra</button></div>` : ''}
         ${it.boca == null && P.C.looksBoca(it) ? `<div class="banner boca-q" style="margin-top:12px"><span><b>¿Es de Boca?</b> Azul y oro… tiene toda la pinta.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn sm pri" data-boca="1">¡Sí!</button><button class="btn sm" data-boca="0">No</button></div></div>` : ''}
         ${it.boca ? `<div class="boca-ok" style="margin-top:12px"><span class="boca-dot"></span><b>Prenda oficial de Boca</b><span class="small muted">Aguante</span></div>` : ''}
         <label class="f">Categoría${it.uncat ? ' <span style="color:var(--acc)">· elegí una</span>' : ''}</label>
@@ -308,6 +311,8 @@
       const setBoca = v => { const was = it.boca; it.boca = v; if (v && !was) { P.C.celebrate(); toast('¡Prenda oficial de Boca! Dale Bo'); } keepScroll(render); };
       $('#edBoca', body).onchange = e => setBoca(e.target.checked);
       $$('[data-boca]', body).forEach(b => b.onclick = () => setBoca(b.dataset.boca === '1'));
+      U.hydrate(body);
+      $('#notDup', body) && ($('#notDup', body).onclick = e => { delete it.dupOf; e.target.closest('.banner').remove(); });
       $('#edArch', body).onchange = e => { it.archived = e.target.checked; };
       $('#edNotes', body).oninput = e => { it.notes = e.target.value; };
       $('#edDel', body) && ($('#edDel', body).onclick = async () => {
@@ -322,7 +327,7 @@
     async function save(silent){
       if (it.uncat) { toast('Elegí qué prenda es'); const c = $('#edCats', body); c && c.scrollIntoView({block:'center', behavior:'smooth'}); return false; }
       if (!it.colors.length) { toast('Elegí al menos un color'); return false; }
-      it.needsReview = false;
+      it.needsReview = false; delete it.dupOf;
       if (!isNew) it.edited = true;
       delete it._photo;
       if (isNew) {

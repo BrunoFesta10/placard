@@ -82,7 +82,34 @@
     if (bmp.close) try { bmp.close(); } catch(e){}
     const [fb, tb] = await Promise.all([toBlob(full, 0.8), toBlob(thumb, 0.74)]);
     const colors = extractColors(small);
-    return {full: fb, thumb: tb, colors, canvas: thumb};
+    return {full: fb, thumb: tb, colors, canvas: thumb, hash: P.dhash(small)};
+  };
+
+  // Huella de la foto (dHash de 64 bits) para avisar si una prenda se cargó dos veces
+  P.dhash = function(src){
+    try {
+      const c = canvasOf(9, 8), x = c.getContext('2d', {willReadFrequently:true});
+      x.drawImage(src, 0, 0, 9, 8);
+      const d = x.getImageData(0, 0, 9, 8).data; let h = '';
+      for (let y = 0; y < 8; y++) { let n = 0; for (let i = 0; i < 8; i++) { const p = (y * 9 + i) * 4, q = p + 4; n = n * 2 + ((d[p]*.3 + d[p+1]*.59 + d[p+2]*.11) > (d[q]*.3 + d[q+1]*.59 + d[q+2]*.11) ? 1 : 0); } h += n.toString(16).padStart(2, '0'); }
+      return h;
+    } catch(e){ return null; }
+  };
+  P.hamming = (a, b) => { let n = 0; for (let i = 0; i < 16; i += 2) { let v = parseInt(a.substr(i, 2), 16) ^ parseInt(b.substr(i, 2), 16); while (v) { n += v & 1; v >>= 1; } } return n; };
+  // misma forma (huella casi igual) y mismo color principal; si las dos tienen categoría, también la misma
+  const mainC = it => (it.colors && it.colors[0] || {}).n;
+  P.findDup = it => it.phash ? P.S.items.find(o => o.id !== it.id && o.phash && mainC(o) === mainC(it)
+    && (it.uncat || o.uncat || !it.cat || (o.cat === it.cat && (!it.sub || !o.sub || o.sub === it.sub))) && P.hamming(o.phash, it.phash) <= 4) || null : null;
+  // completa huellas de prendas viejas, de a poco
+  P.backfillHashes = async function(){
+    for (const it of P.S.items.filter(i => !i.phash)) {
+      try {
+        const u = await P.thumbURL(it.id); if (!u) continue;
+        const img = new Image(); img.src = u; await img.decode();
+        const h = P.dhash(img); if (h) { it.phash = h; await P.saveItem(it); }
+      } catch(e){}
+      await new Promise(r => setTimeout(r, 30));
+    }
   };
 
   function extractColors(c){

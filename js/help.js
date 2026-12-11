@@ -8,6 +8,7 @@
       <li>Podés elegir muchas fotos de la galería juntas. Después las revisás de a una con "Revisar".</li>
       <li>Con la IA activada (Ajustes) también adivina el tipo de prenda, el estampado y qué tan formal es. Lo que corrijas a mano siempre gana.</li>`],
     ['sun', 'Hoy: ideas de outfits', `
+      <li>Si cargás dos veces la misma prenda, te avisa "¿Repetida?" para que no quede duplicada.</li>
       <li>Elegí "Hoy" o "Mañana" y la ocasión. Usa el clima de tu ciudad: la sensación térmica del día, o la de la noche para salida y evento.</li>
       <li>Deslizá para ver más ideas. Con las flechitas de cada prenda la cambiás por otra que combine.</li>
       <li>"Con una prenda en especial" arma looks alrededor de algo que quieras usar sí o sí.</li>

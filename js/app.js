@@ -461,6 +461,7 @@
   // ---------- inicio ----------
   async function boot(){
     await P.load();
+    setTimeout(() => P.backfillHashes && P.backfillHashes(), 5000);
     for (const b of $$('nav.tabs button')) b.onclick = () => A.go(b.dataset.tab);
     $('#btnSettings').onclick = () => A.openSettings();
     $('#title').onclick = () => A.go('hoy');

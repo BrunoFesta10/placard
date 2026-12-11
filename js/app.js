@@ -129,12 +129,17 @@
     let quizOff = false; try { quizOff = localStorage.getItem('placard:quizTip') === 'off'; } catch(e){}
     const quizTip = canDress() && !A.quizDone() && !quizOff
       ? `<div class="banner" style="margin-top:18px"><span><b>Contame tu estilo</b>: colores, estampados y si sos friolenta. Toma un minuto y mejora las ideas desde hoy.</span><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn sm pri" id="goQuiz">Dale</button><button class="ibtn" id="quizOff" aria-label="Ahora no">${ic('x')}</button></div></div>` : '';
+    // ¿qué tal el look de ayer? (solo si lo anotó y no lo puntuó)
+    const yd = P.today(-1); let rateSkip = ''; try { rateSkip = localStorage.getItem('placande:rateSkip') || ''; } catch(e){}
+    const yLog = A.hoy.day === 0 && rateSkip !== yd ? P.S.logs.find(l => l.date === yd && !l.rating && l.ids.some(id => U.itemById(id))) : null;
+    const rateTip = yLog ? `<div class="banner rate" id="rateY" style="margin-top:12px"><span class="mini">${yLog.ids.filter(id => U.itemById(id)).slice(0, 3).map(id => U.img(id)).join('')}</span><span><b>¿Qué tal el look de ayer?</b>${U.stars(0, 'y')}</span><button class="ibtn" id="rateNo" aria-label="Ahora no">${ic('x')}</button></div>` : '';
     const sp = P.C.special(date);
     const special = sp ? `<div class="special">${P.C.loki(56)}<div><b>${esc(sp.title)}</b><span>${esc(sp.text)}</span></div></div>` : '';
     if (sp && A.hoy.day === 0) P.C.celebrateDay();
     v.innerHTML = `<div class="fadein">${installTip}
       <div class="row between" style="margin:6px 0 2px"><div><h1>${hello}</h1><div class="muted">${esc(P.cap(U.fmtDate(date)))}</div></div></div>
       ${special}
+      ${rateTip}
       <div class="seg" style="margin:12px 0 0"><button data-day="0" aria-pressed="${A.hoy.day === 0}">Hoy</button><button data-day="1" aria-pressed="${A.hoy.day === 1}">Mañana</button></div>
       ${wx}
       <div class="sec"><h3>¿Para qué es?</h3></div>
@@ -156,6 +161,10 @@
     $('#bkLater', v) && ($('#bkLater', v).onclick = () => { try { localStorage.setItem('placande:bkSnooze', Date.now() + 7 * 864e5); } catch(e){} A.render(); });
     $('#goQuiz', v) && ($('#goQuiz', v).onclick = () => A.styleQuiz());
     $('#quizOff', v) && ($('#quizOff', v).onclick = () => { try { localStorage.setItem('placard:quizTip', 'off'); } catch(e){} A.render(); });
+    if ($('#rateY', v)) {
+      U.bindStars($('#rateY', v), async r => { yLog.rating = r; await E.learn(yLog.ids, (r - 3) / 2 * 0.8, yLog.occ); await P.saveLog(yLog); toast(r >= 4 ? '¡Bien ahí! Lo tengo en cuenta' : 'Anotado, lo tengo en cuenta'); setTimeout(() => A.render(), 400); });
+      $('#rateNo', v).onclick = () => { try { localStorage.setItem('placande:rateSkip', yd); } catch(e){} A.render(); };
+    }
     $('#tipOff', v) && ($('#tipOff', v).onclick = () => { try { localStorage.setItem('placard:installTip', 'off'); } catch(e){} A.render(); });
     $('#goReview', v) && ($('#goReview', v).onclick = () => A.reviewQueue());
     $('#seeWorn', v) && ($('#seeWorn', v).onclick = () => A.openDay(date));

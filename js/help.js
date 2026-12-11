@@ -13,7 +13,7 @@
       <li>"Con una prenda en especial" arma looks alrededor de algo que quieras usar sí o sí.</li>
       <li>Sin conexión, tocá "Ajustar" y poné la temperatura a mano.</li>`],
     ['heart', 'Cómo aprende tu gusto', `
-      <li>Me gusta y no me gusta, los looks guardados, los puntajes con estrellas y lo que anotás en el calendario.</li>
+      <li>Me gusta y no me gusta, los looks guardados, los puntajes con estrellas y lo que anotás en el calendario. Al día siguiente te pregunta qué tal el look de ayer: con un toque de estrellas alcanza.</li>
       <li>El test de estilo (Ajustes → Tu estilo) le da una base desde el primer día: colores, estampados, si sos friolenta.</li>
       <li>Lo más reciente pesa más, así acompaña si cambiás de estilo. Siempre deja una idea distinta para variar.</li>
       <li>En Stats ves lo que aprendió. Si querés empezar de cero: Ajustes → Olvidar gustos aprendidos.</li>`],

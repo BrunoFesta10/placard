@@ -363,7 +363,8 @@
         <p class="small muted">${P.S.prefs.events || 0} opiniones registradas.</p>
         <button class="btn sm" id="stResetPrefs">Olvidar gustos aprendidos</button>
       </div>
-      ${P.S.items.some(i => i.sample) ? `<button class="btn block" id="stSamples" style="margin-top:14px">Quitar las prendas de ejemplo</button>` : ''}
+      <button class="btn block" id="stLoadSamples" style="margin-top:14px">${P.S.items.some(i => i.sample) ? 'Renovar' : 'Cargar'} prendas de ejemplo (${A.sampleCount || ''} de muchos estilos)</button>
+      ${P.S.items.some(i => i.sample) ? `<button class="btn block" id="stSamples" style="margin-top:8px">Quitar las prendas de ejemplo</button>` : ''}
       <div style="margin:22px 0 8px"><button class="btn block ghost" id="stWipe" style="color:var(--acc)">${ic('trash')}Borrar todo el placard</button></div>
       <p class="small muted" style="text-align:center">Placande · hecha para Cande · clima de Open-Meteo</p>`});
     const el = sh.el;
@@ -414,6 +415,7 @@
       if (!await U.confirm('¿Olvidar los gustos?', 'Se borran los likes y pesos aprendidos. Las prendas y el calendario quedan.', 'Olvidar', true)) return;
       P.S.prefs = P.newPrefs(); await P.savePrefs(); for (const o of P.S.outfits) o.vote = 0; A.hoy.list = null; toast('Listo, empezamos de cero'); sh.close();
     };
+    $('#stLoadSamples', el) && ($('#stLoadSamples', el).onclick = async () => { sh.close(); await A.loadSamples(); A.render(); });
     $('#stSamples', el) && ($('#stSamples', el).onclick = async () => { const n = await A.removeSamples(); sh.close(); A.render(); toast(`${n} prendas de ejemplo borradas`); });
     $('#stWipe', el).onclick = async () => {
       if (!await U.confirm('¿Borrar todo?', 'Se eliminan todas las prendas, fotos, looks y el calendario de este teléfono. No se puede deshacer.', 'Borrar todo', true)) return;

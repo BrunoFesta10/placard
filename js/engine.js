@@ -28,7 +28,7 @@
 
   const COLD_BAN = new Set(['short','pollera mini','short pollera','musculosa','ojotas','sandalias']);
   const HOT_BAN = new Set(['botas','tapado','campera inflable','bufanda','gorro','polera','sweater','buzo']);
-  const GYM_OK = new Set(['remera','musculosa','top','buzo','jogging','calza','short','zapatillas','mochila','riñonera','gorra','campera','campera inflable']);
+  const GYM_OK = new Set(['remera','musculosa','top','buzo','jogging','calza','short','zapatillas','mochila','riñonera','campera','campera inflable']);
 
   // Puntaje de una prenda en un contexto. Devuelve null si no corresponde.
   function itemScore(it, ctx, strict){
@@ -51,7 +51,7 @@
     const f = it.formality || (P.SUB_DEFAULTS[it.sub] || {}).f || 3, ft = P.OCC[occ].f + (occ === 'gym' ? 0 : (q.dress || 0) * 0.4);
     const fd = Math.abs(f - ft);
     const fw = slot === 'acc' || slot === 'jewel' ? 0.15 : slot === 'bag' ? 0.3 : 0.45;
-    if (strict && fd > 2.2 && fw > 0.2) return null;
+    if (strict && ((fd > 2.2 && fw > 0.2) || ((slot === 'bag' || slot === 'acc') && fd >= 1.9))) return null; // nada de gorra o riñonera para una salida
     s -= fd * fw;
     // clima
     const t = ctx.temp + (q.thermal || 0), tw = targetWarm(t), w = E.warmth(it);
